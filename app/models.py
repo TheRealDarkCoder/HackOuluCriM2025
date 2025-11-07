@@ -1,5 +1,7 @@
-from sqlalchemy import Column, Integer, String, DateTime
+from sqlalchemy import Column, Integer, String, Text, ForeignKey, DateTime, Enum, Boolean, JSON
+from sqlalchemy.orm import relationship
 from datetime import datetime
+import enum
 
 from app.database import Base
 
@@ -10,6 +12,47 @@ class User(Base):
     email = Column(String(255), unique=True, index=True, nullable=False)
     hashed_password = Column(String(255), nullable=False)
     created_at = Column(DateTime, default=datetime.utcnow)
+    sessions = relationship("ChatSession", back_populates="user")
+
     
     def __repr__(self):
         return f"<User(id={self.id}, email={self.email})>"
+
+class GamePhase(enum.Enum):
+    RECEPTIONIST = "receptionist"
+    ARCHIVER = "archiver"
+    DIAGNOSIS = "diagnosis"
+    LICENSE_TEST = "license_test"
+    ENDING = "ending"
+
+class GameState(Base):
+    __tablename__ = "game_state"
+
+    id = Column(Integer, primary_key=True, index=True)
+    current_phase = Column(Enum(GamePhase), default=GamePhase.RECEPTIONIST)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+class ChatSession(Base):
+    __tablename__ = "chat_sessions"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"))
+    phase = Column(Enum(GamePhase))
+    title = Column(String, default="New Chat")   # For UI listing
+    created_at = Column(DateTime, default=datetime.utcnow)
+    active = Column(Boolean, default=True)
+
+    user = relationship("User", back_populates="sessions")
+    messages = relationship("ChatMessage", back_populates="session", cascade="all, delete-orphan")
+
+
+class ChatMessage(Base):
+    __tablename__ = "chat_messages"
+
+    id = Column(Integer, primary_key=True, index=True)
+    session_id = Column(Integer, ForeignKey("chat_sessions.id"))
+    sender = Column(String)  # 'user' or 'ai'
+    content = Column(Text)
+    timestamp = Column(DateTime, default=datetime.utcnow)
+
+    session = relationship("ChatSession", back_populates="messages")

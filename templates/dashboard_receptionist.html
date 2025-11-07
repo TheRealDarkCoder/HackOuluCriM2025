@@ -1,0 +1,45 @@
+<h2>Receptionist Terminal</h2>
+<button onclick="newSession()">New Session</button>
+<div id="sessions"></div>
+<hr>
+<div id="chat"></div>
+<input id="msg" placeholder="> message...">
+
+<script>
+let currentSession = null;
+
+async function loadSessions() {
+  const res = await fetch("/session");
+  const sessions = await res.json();
+  document.getElementById("sessions").innerHTML = sessions.map(s =>
+    `<button onclick="selectSession(${s.id})">${s.title}</button>`
+  ).join(" ");
+}
+
+async function newSession() {
+  const res = await fetch("/session/new", {method: "POST"});
+  const data = await res.json();
+  currentSession = data.session_id;
+  document.getElementById("chat").innerHTML = "";
+  loadSessions();
+}
+
+async function selectSession(id) {
+  currentSession = id;
+  document.getElementById("chat").innerHTML = "";
+}
+
+document.getElementById("msg").addEventListener("keypress", async (e) => {
+  if (e.key === "Enter" && currentSession) {
+    const msg = e.target.value; e.target.value = "";
+    const res = await fetch(`/chat/${currentSession}`, {
+      method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({message: msg})
+    });
+    const data = await res.json();
+    document.getElementById("chat").innerHTML += `<p>> ${msg}</p><p><b>${data.response}</b></p>`;
+  }
+});
+
+loadSessions();
+</script>
