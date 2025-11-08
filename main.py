@@ -3,6 +3,9 @@ from fastapi.staticfiles import StaticFiles
 
 from app.database import engine, Base
 from app.routes import auth, dashboard, game, session
+from app.limiter import limiter
+from slowapi.errors import RateLimitExceeded
+from fastapi.responses import JSONResponse
 
 # Create database tables
 Base.metadata.create_all(bind=engine)
@@ -13,6 +16,7 @@ app = FastAPI(
     description="Year 2050 - Pry On",
     version="1.0.0"
 )
+app.state.limiter = limiter
 
 # Mount static files
 app.mount("/static", StaticFiles(directory="static"), name="static")
@@ -22,6 +26,17 @@ app.include_router(auth.router)
 app.include_router(dashboard.router)
 app.include_router(game.router)
 app.include_router(session.router)
+
+@app.exception_handler(RateLimitExceeded)
+async def rate_limit_handler(request, exc):
+    return JSONResponse(
+        status_code=200,  # Return 200 so frontend treats it as a valid AI message
+        content={
+            "response": (
+                "Please slow down and try again in a minute. You have been rate limited."
+            )
+        },
+    )
 
 
 if __name__ == "__main__":

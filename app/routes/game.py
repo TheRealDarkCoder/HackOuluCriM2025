@@ -4,10 +4,13 @@ from app.database import get_db
 from app.models import ChatSession, ChatMessage, GameState, GamePhase
 from app.dependencies import get_current_user
 from app.services import ai_receptionist, ai_archiver, ai_diagnosis, ai_license
+from app.limiter import limiter
+from slowapi.errors import RateLimitExceeded
 
 router = APIRouter()
 
 @router.post("/chat/{session_id}")
+@limiter.limit("5/minute")  # 5 messages per minute per user
 async def chat_with_ai(session_id: int, request: Request, db: Session = Depends(get_db), user=Depends(get_current_user)):
     data = await request.json()
     user_message = data.get("message")
