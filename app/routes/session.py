@@ -1,8 +1,8 @@
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 from app.database import get_db
-from app.models import ChatSession, GameState, GamePhase, ChatMessage
-from app.dependencies import get_current_user
+from app.models import ChatSession, GameState, GamePhase, ChatMessage, UserRole
+from app.dependencies import get_current_user, require_admin
 import random
 
 router = APIRouter(prefix="/session")
@@ -54,6 +54,32 @@ async def get_chat_history(session_id: int, db: Session = Depends(get_db), user=
     return {
         "messages": [
             {"role": msg.sender, "content": msg.content}
+            for msg in messages
+        ]
+    }
+
+@router.get("/latest")
+async def get_latest_chats(db: Session = Depends(get_db), user=Depends(require_admin)):
+    # Get latest 10 messages across all sessions, ordered by timestamp
+    messages = (
+        db.query(ChatMessage)
+        .filter(ChatMessage.sender != 'ai')
+        .order_by(ChatMessage.timestamp.desc())
+        .limit(15)
+        .all()
+    )
+    
+    # Reverse to show oldest first (chronological order)
+    messages.reverse()
+    
+    # Format response
+    return {
+        "messages": [
+            {
+                "session_id": msg.session_id,
+                "content": msg.content,
+                "timestamp": msg.timestamp.isoformat(),
+            }
             for msg in messages
         ]
     }
