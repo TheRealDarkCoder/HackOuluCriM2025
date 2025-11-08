@@ -58,9 +58,9 @@ def fetch_patient_data(patient_id):
     
     if patient_data:
         return f"""
-╔══════════════════════════════════════════════════════════╗
-║ ARCHIVE RETRIEVAL SYSTEM - CLASSIFIED DATA              ║
-╚══════════════════════════════════════════════════════════╝
+╔═════════════════════════════════════════════╗
+║ ARCHIVE RETRIEVAL SYSTEM - CLASSIFIED DATA  ║
+╚═════════════════════════════════════════════╝
 
 Patient ID: {patient_id}
 Name: {patient_data['name']}
