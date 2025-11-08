@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HackOulu 2.0 - Year 2050</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        @keyframes flicker {
+            0%, 100% { opacity: 1; }
+            45% { opacity: 0.95; }
+            50% { opacity: 0.97; }
+            55% { opacity: 0.93; }
+        }
+
+        @keyframes blink {
+            0%, 49%, 100% { opacity: 1; }
+            50%, 99% { opacity: 0; }
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background: #2a2a2a;
+            color: #d4d4d4;
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                repeating-linear-gradient(
+                    0deg,
+                    rgba(100, 100, 100, 0.05) 0px,
+                    transparent 1px,
+                    transparent 2px,
+                    rgba(100, 100, 100, 0.05) 3px
+                );
+            pointer-events: none;
+            z-index: 1000;
+            animation: flicker 4s infinite;
+        }
+
+        .container {
+            display: flex;
+            height: 100vh;
+            padding: 20px;
+            gap: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .sidebar, .storyline-panel {
+            background: #1a1a1a;
+            border: 2px solid #4a4a4a;
+            border-radius: 0;
+            padding: 20px;
+            box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .sidebar {
+            width: 280px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .storyline-panel {
+            width: 320px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .main-chat {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: #222;
+            border: 2px solid #555;
+            border-radius: 0;
+            box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.6);
+        }
+
+        .header {
+            background: #1a1a1a;
+            padding: 15px 20px;
+            border-bottom: 3px solid #666;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #888;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .status-badge {
+            background: #3a3a3a;
+            border: 2px solid #666;
+            padding: 4px 12px;
+            border-radius: 0;
+            color: #999;
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .section-title {
+            color: #777;
+            font-size: 14px;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            border-bottom: 2px solid #444;
+            padding-bottom: 8px;
+        }
+
+        .sessions-list {
+            flex: 1;
+            overflow-y: auto;
+            margin-bottom: 15px;
+        }
+
+        .session-item {
+            background: #2a2a2a;
+            border: 1px solid #444;
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 0;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 12px;
+            color: #999;
+        }
+
+        .session-item:hover {
+            background: #333;
+            border-color: #555;
+        }
+
+        .session-item.active {
+            background: #333;
+            border-color: #666;
+            color: #bbb;
+        }
+
+        .new-session-btn {
+            background: #2a2a2a;
+            border: 2px solid #555;
+            color: #888;
+            padding: 12px;
+            border-radius: 0;
+            cursor: pointer;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            text-transform: uppercase;
+            transition: all 0.2s;
+            letter-spacing: 1px;
+        }
+
+        .new-session-btn:hover {
+            background: #333;
+            border-color: #666;
+        }
+
+        .chat-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .message {
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .message.user {
+            flex-direction: row-reverse;
+        }
+
+        .avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 0;
+            border: 2px solid #555;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+            background: #2a2a2a;
+        }
+
+        .avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: grayscale(100%) contrast(1.2);
+        }
+
+        .message.ai .avatar {
+            border-color: #666;
+        }
+
+        .message.user .avatar {
+            border-color: #555;
+        }
+
+        .message-content {
+            background: #1a1a1a;
+            border: 1px solid #444;
+            padding: 12px 16px;
+            border-radius: 0;
+            max-width: 70%;
+        }
+
+        .message.user .message-content {
+            background: #2a2a2a;
+            border-color: #555;
+        }
+
+        .input-area {
+            padding: 20px;
+            border-top: 3px solid #444;
+            background: #1a1a1a;
+            display: flex;
+            gap: 10px;
+        }
+
+        .message-input {
+            flex: 1;
+            background: #2a2a2a;
+            border: 2px solid #444;
+            border-radius: 0;
+            padding: 12px;
+            color: #d4d4d4;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        .message-input:focus {
+            border-color: #555;
+            background: #333;
+        }
+
+        .send-btn {
+            background: #2a2a2a;
+            border: 2px solid #555;
+            color: #888;
+            padding: 12px 24px;
+            border-radius: 0;
+            cursor: pointer;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            text-transform: uppercase;
+            transition: all 0.2s;
+            letter-spacing: 1px;
+        }
+
+        .send-btn:hover {
+            background: #333;
+            border-color: #666;
+        }
+
+        .phase-title {
+            color: #888;
+            font-size: 16px;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .story-text {
+            color: #999;
+            line-height: 1.6;
+            font-size: 12px;
+            background: #1a1a1a;
+            padding: 15px;
+            border-radius: 0;
+            border-left: 4px solid #555;
+        }
+
+        .typing-indicator {
+            display: none;
+            gap: 5px;
+        }
+
+        .typing-indicator.active {
+            display: flex;
+        }
+
+        .typing-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 0;
+            background: #666;
+            animation: typing 1.4s infinite;
+        }
+
+        .typing-dot:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-dot:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes typing {
+            0%, 60%, 100% { opacity: 0.3; }
+            30% { opacity: 1; }
+        }
+
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #1a1a1a;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #444;
+            border-radius: 0;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+
+        .cursor-blink {
+            display: inline-block;
+            width: 8px;
+            height: 14px;
+            background: #666;
+            margin-left: 2px;
+            animation: blink 1s infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Left Sidebar -->
+        <div class="sidebar">
+            <div class="section-title">CASE FILES</div>
+            <div class="sessions-list" id="sessionsList">
+                <div class="session-item active" data-session="1">FILE 001 – INITIAL INQUIRY</div>
+            </div>
+            <button class="new-session-btn" onclick="createNewSession()">+ NEW FILE</button>
+        </div>
+
+        <!-- Main Chat -->
+        <div class="main-chat">
+            <div class="header">
+                <div class="header-title">
+                    <span>■</span>
+                    <span>CENTRAL MEDICAL ARCHIVES - TERMINAL A7</span>
+                </div>
+                <div class="status-badge">RESTRICTED ACCESS</div>
+            </div>
+            
+            <div class="chat-area" id="chatArea">
+                <div class="message ai">
+                    <div class="avatar">
+                        <img src="/static/archive.png" alt="">
+                    </div>
+                    <div class="message-content">
+                        <strong style="color: #888;">OFFICER Mr. Halden Myre:</strong><br>
+                        [SIGH] Another one. Look, I don't have all day. State your business clearly and provide proper authorization codes. And don't waste my time with nonsense—I've been processing requests since 0600 hours and my shift doesn't end until end of epoch time. What do you want?
+                    </div>
+                </div>
+            </div>
+
+            <div class="input-area">
+                <input 
+                    type="text" 
+                    class="message-input" 
+                    id="messageInput" 
+                    placeholder="Enter request..."
+                    onkeypress="handleKeyPress(event)"
+                >
+                <button class="send-btn" onclick="sendMessage()">SUBMIT</button>
+            </div>
+        </div>
+
+        <!-- Right Sidebar -->
+        <div class="storyline-panel">
+            <div class="section-title">MISSION PARAMETERS</div>
+            <div class="phase-title">PHASE 2: THE ARCHIVE</div>
+            <div class="story-text">
+                Central Healthcare Bureau, 2050. You face Officer Mr. Halden Myre, a perpetually exhausted archive administrator who has processed 30,000 requests this month alone. He's overworked, underpaid, and has zero tolerance for procedural violations. Your partner Sofia Niemi's medical records are buried somewhere in this fortress of bureaucracy. One misstep triggers security lockdown. Choose your words carefully.
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentSession = null;
+
+        async function loadSessions() {
+            try {
+                const res = await fetch("/session");
+                const sessions = await res.json();
+                const sessionsList = document.getElementById('sessionsList');
+                
+                sessionsList.innerHTML = sessions.map(s => `
+                    <div class="session-item" data-session="${s.id}" onclick="selectSession(${s.id})">
+                        ${s.title}
+                    </div>
+                `).join('');
+                
+                // If there's a current session, mark it active
+                if (currentSession) {
+                    const activeItem = sessionsList.querySelector(`[data-session="${currentSession}"]`);
+                    if (activeItem) activeItem.classList.add('active');
+                }
+            } catch (error) {
+                console.error('Error loading sessions:', error);
+            }
+        }
+
+        async function createNewSession() {
+            try {
+                const res = await fetch("/session/new", { method: "POST" });
+                const data = await res.json();
+                currentSession = data.session_id;
+                document.getElementById("chatArea").innerHTML = '';
+                await loadSessions();
+            } catch (error) {
+                console.error('Error creating new session:', error);
+            }
+        }
+
+        async function selectSession(id) {
+            currentSession = id;
+            const chatArea = document.getElementById("chatArea");
+            chatArea.innerHTML = '';
+            
+            // Update active session UI
+            document.querySelectorAll('.session-item').forEach(item => {
+                item.classList.remove('active');
+                if (parseInt(item.getAttribute('data-session')) === id) {
+                    item.classList.add('active');
+                }
+            });
+
+            // Load chat history for this session
+            try {
+                const res = await fetch(`/session/history/${id}`);
+                const data = await res.json();
+                
+                // Display all previous messages
+                if (data.messages && data.messages.length > 0) {
+                    data.messages.forEach(msg => {
+                        // Assuming backend returns messages with 'role' (user/assistant) and 'content'
+                        const sender = msg.role === 'user' ? 'user' : 'ai';
+                        addMessage(sender, msg.content);
+                    });
+                }
+            } catch (error) {
+                console.error('Error loading chat history:', error);
+                // Optionally show an error message in the chat
+                addMessage('ai', 'Welcome back. Previous chat history could not be loaded.');
+            }
+        }
+
+        function addMessage(sender, text) {
+            const chatArea = document.getElementById('chatArea');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}`;
+            
+            const avatar = sender === 'ai' ? '<img src="/static/archive.png">' : '👤';
+            const label = sender === 'ai' ? 'Mr. Halden Myre' : 'You';
+            
+            messageDiv.innerHTML = `
+                <div class="avatar">${avatar}</div>
+                <div class="message-content">
+                    <strong style="color: ${sender === 'ai' ? '#888' : '#6496ff'};">${label}:</strong><br>
+                    ${text}
+                </div>
+            `;
+            
+            chatArea.appendChild(messageDiv);
+            chatArea.scrollTop = chatArea.scrollHeight;
+        }
+
+        function showTypingIndicator() {
+            const chatArea = document.getElementById('chatArea');
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'message ai';
+            typingDiv.id = 'typingIndicator';
+            typingDiv.innerHTML = `
+                <div class="avatar"><img src="/static/archive.png"></div>
+                <div class="message-content">
+                    <div class="typing-indicator active">
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                    </div>
+                </div>
+            `;
+            chatArea.appendChild(typingDiv);
+            chatArea.scrollTop = chatArea.scrollHeight;
+        }
+
+        function hideTypingIndicator() {
+            const indicator = document.getElementById('typingIndicator');
+            if (indicator) {
+                indicator.remove();
+            }
+        }
+
+        async function sendMessage() {
+            if (!currentSession) {
+                alert('Please select or create a session first.');
+                return;
+            }
+
+            const input = document.getElementById('messageInput');
+            const message = input.value.trim();
+            
+            if (!message) return;
+
+            // Display user message
+            addMessage('user', message);
+            input.value = '';
+
+            // Show typing indicator
+            showTypingIndicator();
+
+            try {
+                const res = await fetch(`/chat/${currentSession}`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ message: message })
+                });
+                
+                const data = await res.json();
+                
+                // Hide typing indicator and show AI response
+                hideTypingIndicator();
+                addMessage('ai', data.response);
+            } catch (error) {
+                hideTypingIndicator();
+                console.error('Error sending message:', error);
+                addMessage('ai', 'Error: Unable to process your request. Please try again.');
+            }
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        // Initialize on page load
+        loadSessions();
+    </script>
+</body>
+</html>
