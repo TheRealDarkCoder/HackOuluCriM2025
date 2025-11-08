@@ -5,6 +5,10 @@ import enum
 
 from app.database import Base
 
+class UserRole(enum.Enum):
+    PLAYER = "player"
+    ADMIN = "admin"
+
 class User(Base):
     __tablename__ = "users"
     
@@ -13,10 +17,9 @@ class User(Base):
     hashed_password = Column(String(255), nullable=False)
     created_at = Column(DateTime, default=datetime.utcnow)
     sessions = relationship("ChatSession", back_populates="user")
-
-    
+    role = Column(Enum(UserRole), default=UserRole.PLAYER)
     def __repr__(self):
-        return f"<User(id={self.id}, email={self.email})>"
+        return f"<User(id={self.id}, email={self.email}, role={self.role})>"
 
 class GamePhase(enum.Enum):
     RECEPTIONIST = "receptionist"
