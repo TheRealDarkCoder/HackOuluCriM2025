@@ -1,4 +1,6 @@
-from fastapi import APIRouter, Depends, Request, HTTPException
+from fastapi import APIRouter, Depends, Request, HTTPException, status
+from fastapi.responses import JSONResponse
+from datetime import datetime
 from sqlalchemy.orm import Session
 from app.database import get_db
 from app.models import ChatSession, ChatMessage, GameState, GamePhase
@@ -6,6 +8,8 @@ from app.dependencies import get_current_user
 from app.services import ai_receptionist, ai_archiver, ai_diagnosis, ai_license
 from app.limiter import limiter
 from slowapi.errors import RateLimitExceeded
+from app.schemas import GameStateResponse, GameStateUpdate
+from app.dependencies import require_admin
 
 router = APIRouter()
 
@@ -43,3 +47,117 @@ async def chat_with_ai(session_id: int, request: Request, db: Session = Depends(
     db.commit()
 
     return {"response": ai_response}
+
+@router.get("/game-state", response_model=GameStateResponse)
+async def get_game_state(
+    db: Session = Depends(get_db),
+    user=Depends(require_admin)
+):
+    """Get current game state"""
+    state = db.query(GameState).first()
+    
+    if not state:
+        # Create default state if none exists
+        state = GameState(
+            current_phase=GamePhase.NOTSTARTED,
+            end_at=None
+        )
+        db.add(state)
+        db.commit()
+        db.refresh(state)
+    
+    return {
+        "id": state.id,
+        "current_phase": state.current_phase.value,
+        "end_at": state.end_at,
+        "updated_at": state.updated_at
+    }
+
+
+@router.put("/game-state", response_model=GameStateResponse)
+async def update_game_state(
+    state_update: GameStateUpdate,
+    db: Session = Depends(get_db),
+    user=Depends(require_admin)
+):
+    """Update game state (admin only)"""
+    state = db.query(GameState).first()
+    
+    if not state:
+        state = GameState()
+        db.add(state)
+    
+    # Validate phase
+    try:
+        phase_value = state_update.current_phase.upper()
+        new_phase = GamePhase[phase_value]
+    except KeyError:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Invalid phase: {state_update.current_phase}"
+        )
+    
+    state.current_phase = new_phase
+    state.end_at = state_update.end_at
+    state.updated_at = datetime.utcnow()
+    
+    db.commit()
+    db.refresh(state)
+    
+    return {
+        "id": state.id,
+        "current_phase": state.current_phase.value,
+        "end_at": state.end_at,
+        "updated_at": state.updated_at
+    }
+
+
+@router.post("/game-state/reset")
+async def reset_game_state(
+    db: Session = Depends(get_db),
+    user=Depends(require_admin)
+):
+    """Reset game to initial state (admin only)"""
+    state = db.query(GameState).first()
+    
+    if not state:
+        state = GameState()
+        db.add(state)
+    
+    state.current_phase = GamePhase.NOTSTARTED
+    state.end_at = None
+    state.updated_at = datetime.utcnow()
+    
+    db.commit()
+    db.refresh(state)
+    
+    return {
+        "message": "Game state reset successfully",
+        "current_phase": state.current_phase.value,
+        "end_at": state.end_at
+    }
+
+
+@router.get("/stats")
+async def get_game_stats(
+    db: Session = Depends(get_db),
+    user=Depends(require_admin)
+):
+    """Get game statistics (admin only)"""
+    from app.models import ChatSession, User
+    
+    state = db.query(GameState).first()
+    total_users = db.query(User).count()
+    total_sessions = db.query(ChatSession).count()
+    active_sessions = db.query(ChatSession).filter(
+        ChatSession.phase != GamePhase.ENDING
+    ).count()
+    
+    return {
+        "current_phase": state.current_phase.value if state else "not_started",
+        "end_at": state.end_at if state else None,
+        "total_users": total_users,
+        "total_sessions": total_sessions,
+        "active_sessions": active_sessions,
+        "updated_at": state.updated_at if state else None
+    }

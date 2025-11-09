@@ -1,10 +1,10 @@
 from sqlalchemy.orm import Session
 from typing import Optional
 
-from app.models import User
+from app.models import User, UserRole
 from app.schemas import UserCreate
 from app.security import get_password_hash, verify_password
-
+from app.config import settings
 class UserService:
     """Service for user-related operations."""
     
@@ -46,3 +46,34 @@ class UserService:
     def user_exists(db: Session, email: str) -> bool:
         """Check if a user with the given email exists."""
         return UserService.get_user_by_email(db, email) is not None
+    
+    @staticmethod
+    def create_admin_if_not_exists(
+        db: Session,
+        admin_email: str = "admin@hackoulu.fi",
+        admin_password: str = settings.admin_password
+    ):
+        """Create an admin user directly if it does not exist."""
+        existing_user = db.query(User).filter(User.email == admin_email).first()
+        if existing_user:
+            return existing_user
+
+        admin_user = User(
+            email=admin_email,
+            hashed_password=get_password_hash(admin_password),
+            role=UserRole.ADMIN,
+        )
+        db.add(admin_user)
+        db.commit()
+        db.refresh(admin_user)
+        return admin_user
+
+    @staticmethod
+    def create_example_user_if_not_exists(db: Session, user_email: str = "player@hackoulu.fi", user_password: str = settings.user_password):
+        """Create an example user if it does not exist."""
+        if not UserService.user_exists(db, user_email):
+            user_data = UserCreate(
+                email=user_email,
+                password=user_password
+            )
+            UserService.create_user(db, user_data) 

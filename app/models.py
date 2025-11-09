@@ -1,9 +1,11 @@
 from sqlalchemy import Column, Integer, String, Text, ForeignKey, DateTime, Enum, Boolean, JSON
 from sqlalchemy.orm import relationship
-from datetime import datetime
+from datetime import datetime, timezone, timedelta
 import enum
 
 from app.database import Base
+
+HELSINKI_TZ = timezone(timedelta(hours=2))
 
 class UserRole(enum.Enum):
     PLAYER = "player"
@@ -22,6 +24,7 @@ class User(Base):
         return f"<User(id={self.id}, email={self.email}, role={self.role})>"
 
 class GamePhase(enum.Enum):
+    NOTSTARTED = "not_started"
     RECEPTIONIST = "receptionist"
     ARCHIVER = "archiver"
     DIAGNOSIS = "diagnosis"
@@ -33,6 +36,7 @@ class GameState(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     current_phase = Column(Enum(GamePhase), default=GamePhase.RECEPTIONIST)
+    end_at = Column(DateTime(timezone=True), nullable=True)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 
 class ChatSession(Base):

@@ -10,6 +10,7 @@ from app.services.user_service import UserService
 from app.schemas import UserCreate
 from app.security import create_access_token
 from app.config import settings
+from app.models import GameState, GamePhase
 
 router = APIRouter()
 templates = Jinja2Templates(directory="templates")
@@ -32,6 +33,16 @@ async def register(
     confirm_password: str = Form(...),
     db: Session = Depends(get_db)
 ):
+    state = db.query(GameState).first()
+    phase = state.current_phase if state else GamePhase.NOTSTARTED
+    if(phase == GamePhase.NOTSTARTED):
+        return JSONResponse(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            content={
+                "success": False,
+                "message": "ERROR: Registration is not allowed at this phase."
+            }
+        )
     """Handle user registration."""
     # Validate passwords match
     if password != confirm_password:
@@ -103,6 +114,16 @@ async def login(
     password: str = Form(...),
     db: Session = Depends(get_db)
 ):
+    state = db.query(GameState).first()
+    phase = state.current_phase if state else GamePhase.NOTSTARTED
+    if(phase == GamePhase.NOTSTARTED and email not in ["admin@hackoulu.fi", "player@hackoulu.fi"]):
+        return JSONResponse(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            content={
+                "success": False,
+                "message": "ERROR: Login is not allowed at this phase."
+            }
+        )
     """Handle user login."""
     # Authenticate user
     user = UserService.authenticate_user(db, email, password)

@@ -25,3 +25,17 @@ class Token(BaseModel):
 
 class TokenData(BaseModel):
     email: Optional[str] = None
+
+class GameStateUpdate(BaseModel):
+    current_phase: str
+    end_at: Optional[datetime] = None
+
+
+class GameStateResponse(BaseModel):
+    id: int
+    current_phase: str
+    end_at: Optional[datetime]
+    updated_at: datetime
+
+    class Config:
+        from_attributes = True

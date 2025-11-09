@@ -10,6 +10,13 @@ from fastapi.responses import JSONResponse
 # Create database tables
 Base.metadata.create_all(bind=engine)
 
+# Seed the admin user and example user
+from app.database import get_db
+from app.services.user_service import UserService
+db = next(get_db())
+UserService.create_admin_if_not_exists(db)
+UserService.create_example_user_if_not_exists(db)
+
 # Initialize FastAPI app
 app = FastAPI(
     title="HackOulu 1.0",

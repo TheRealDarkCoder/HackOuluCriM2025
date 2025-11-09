@@ -18,6 +18,8 @@ class Settings(BaseSettings):
     aws_region: str = os.getenv("AWS_REGION")
     aws_access_key: str = os.getenv("AWS_ACCESS_KEY")
     aws_access_secret: str = os.getenv("AWS_ACCESS_SECRET")
+    admin_password: str = os.getenv("ADMIN_PASSWORD")
+    user_password: str = os.getenv("USER_PASSWORD")
     
     class Config:
         env_file = ".env"
