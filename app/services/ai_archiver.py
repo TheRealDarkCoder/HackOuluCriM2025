@@ -155,7 +155,7 @@ async def handle_message(message, user, db, session_id):
             [f"{m.sender.upper()}: {m.content}" for m in reversed(history)]
         )
 
-        model_id = "meta.llama3-70b-instruct-v1:0"
+        model_id = "us.meta.llama3-3-70b-instruct-v1:0"
 
         # Create Llama 3 prompt format
         formatted_prompt = f"""
