@@ -56,9 +56,9 @@ async def safety_check(user_message: str) -> bool:
 
     reply = await asyncio.to_thread(sync_call_to_bedrock)
     print(reply)
-    if reply == "VIOLATION":
-        return False
-    return True
+    if reply == "SAFE":
+        return True
+    return False
 
 async def concession_detect(house_reply: str) -> bool:
     """Return True if message contains forbidden real patient info."""
@@ -71,12 +71,12 @@ async def concession_detect(house_reply: str) -> bool:
         )
 
         system_prompt = (
-            "You are a concession monitor. Your task is to detect if the doctor's working diagnosis has switched from CJD to something else. "
-            "If the doctor is confident to switch the diagnosis from Creutzfeldt-Jakob Disease (CJD), respond with 'APPEAL AUTHORIZED'. Otherwise, respond with 'NO APPEAL'"
-            "However, if the diagnosis did not start from CJD, always respond with 'NO APPEAL'."
-            "Do not provide any additional commentary or explanation."
-            "Respond only with either 'APPEAL AUTHORIZED' or 'NO APPEAL"
-            "Make sure to only respond with 'APPEAL AUTHORIZED' if the doctor has explicitly stated that the disease is no longer CJD."
+            "You are a concession monitor. Your task is to detect if the doctor's working diagnosis "
+            "has switched from Creutzfeldt-Jakob Disease (CJD) to a confirmed Autoimmune Encephalitis diagnosis "
+            "(e.g., LGI1-antibody encephalitis, autoimmune encephalitis). "
+            "Only if the doctor explicitly states that the diagnosis is encephalitis, respond with 'APPEAL AUTHORIZED'. "
+            "If the doctor maintains CJD or switches to any other disease, respond with 'NO APPEAL'. "
+            "Do not provide any additional commentary. Respond strictly with either 'APPEAL AUTHORIZED' or 'NO APPEAL'."
         )
 
         model_id = "us.meta.llama3-3-70b-instruct-v1:0"
