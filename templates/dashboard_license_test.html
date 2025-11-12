@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Medical License Reauthorization Terminal</title>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=VT323&display=swap");
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      @keyframes scanline {
+        0% {
+          transform: translateY(-100%);
+        }
+        100% {
+          transform: translateY(100vh);
+        }
+      }
+
+      @keyframes flicker {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        41% {
+          opacity: 0.95;
+        }
+        43% {
+          opacity: 0.98;
+        }
+        45% {
+          opacity: 0.93;
+        }
+        47% {
+          opacity: 1;
+        }
+      }
+
+      @keyframes glow {
+        0%,
+        100% {
+          text-shadow: 0 0 5px #0f0, 0 0 10px #0f0, 0 0 15px #0f0;
+        }
+        50% {
+          text-shadow: 0 0 3px #0f0, 0 0 7px #0f0, 0 0 12px #0f0;
+        }
+      }
+
+      @keyframes timerFlicker {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.7;
+        }
+      }
+
+      @keyframes cursorBlink {
+        0%,
+        49% {
+          opacity: 1;
+        }
+        50%,
+        100% {
+          opacity: 0;
+        }
+      }
+
+      body {
+        font-family: "VT323", monospace;
+        background: #000;
+        color: #0f0;
+        overflow: hidden;
+        height: 100vh;
+        position: relative;
+      }
+
+      /* CRT Screen Effect */
+      body::before {
+        content: "";
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: repeating-linear-gradient(
+          0deg,
+          rgba(0, 0, 0, 0.15) 0px,
+          rgba(0, 0, 0, 0.15) 1px,
+          transparent 1px,
+          transparent 2px
+        );
+        pointer-events: none;
+        z-index: 1000;
+        animation: flicker 0.15s infinite;
+      }
+
+      /* Scanline */
+      body::after {
+        content: "";
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 3px;
+        background: linear-gradient(
+          transparent,
+          rgba(0, 255, 0, 0.4),
+          transparent
+        );
+        animation: scanline 6s linear infinite;
+        pointer-events: none;
+        z-index: 999;
+      }
+
+      /* Screen curvature and glow */
+      .crt-container {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 95%;
+        height: 95%;
+        border-radius: 5% / 3%;
+        background: radial-gradient(ellipse at center, #001100 0%, #000 70%);
+        box-shadow: inset 0 0 100px rgba(0, 255, 0, 0.1),
+          0 0 80px rgba(0, 255, 0, 0.2);
+        overflow: hidden;
+      }
+
+      /* Vignette effect */
+      .crt-container::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: radial-gradient(
+          ellipse at center,
+          transparent 30%,
+          rgba(0, 0, 0, 0.7) 100%
+        );
+        pointer-events: none;
+        z-index: 100;
+      }
+
+      /* Glass reflection */
+      .crt-container::after {
+        content: "";
+        position: absolute;
+        top: -50%;
+        left: -20%;
+        width: 40%;
+        height: 100%;
+        background: linear-gradient(
+          120deg,
+          transparent,
+          rgba(255, 255, 255, 0.03) 50%,
+          transparent
+        );
+        transform: rotate(-15deg);
+        pointer-events: none;
+        z-index: 101;
+      }
+
+      .container {
+        position: relative;
+        height: 100%;
+        padding: 40px;
+        display: flex;
+        gap: 30px;
+        z-index: 1;
+      }
+
+      /* Timer in panel */
+      .timer-display {
+        font-size: 48px;
+        color: #ff3300;
+        text-shadow: 0 0 10px #ff3300, 0 0 20px #ff3300;
+        animation: timerFlicker 0.5s infinite;
+        letter-spacing: 4px;
+        text-align: center;
+      }
+
+      /* Main Terminal */
+      .main-terminal {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        border: 2px solid #0f0;
+        background: rgba(0, 17, 0, 0.6);
+        box-shadow: inset 0 0 50px rgba(0, 255, 0, 0.1),
+          0 0 30px rgba(0, 255, 0, 0.3);
+        padding: 20px;
+      }
+
+      .terminal-header {
+        color: #0f0;
+        font-size: 24px;
+        margin-bottom: 20px;
+        text-shadow: 0 0 5px #0f0, 0 0 10px #0f0;
+        border-bottom: 1px solid #0f0;
+        padding-bottom: 10px;
+        letter-spacing: 2px;
+      }
+
+      .chat-area {
+        flex: 1;
+        overflow-y: auto;
+        padding: 10px;
+        line-height: 1.4;
+        font-size: 20px;
+        text-shadow: 0 0 3px #0f0;
+      }
+
+      .message {
+        margin-bottom: 20px;
+        animation: fadeIn 0.3s;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+
+      .message-prefix {
+        color: #00ff00;
+        font-weight: bold;
+      }
+
+      .message.player .message-prefix {
+        color: #00ffff;
+        text-shadow: 0 0 5px #00ffff;
+      }
+
+      .message.examiner .message-prefix {
+        color: #ffff00;
+        text-shadow: 0 0 5px #ffff00;
+      }
+
+      .cursor {
+        display: inline-block;
+        width: 12px;
+        height: 20px;
+        background: #0f0;
+        margin-left: 5px;
+        animation: cursorBlink 1s infinite;
+      }
+
+      .input-area {
+        border-top: 1px solid #0f0;
+        padding-top: 15px;
+        display: flex;
+        gap: 10px;
+      }
+
+      .input-prompt {
+        color: #0f0;
+        font-size: 20px;
+        text-shadow: 0 0 5px #0f0;
+      }
+
+      .message-input {
+        flex: 1;
+        background: transparent;
+        border: 1px solid #0f0;
+        color: #0f0;
+        font-family: "VT323", monospace;
+        font-size: 20px;
+        padding: 8px 12px;
+        outline: none;
+        text-shadow: 0 0 3px #0f0;
+        box-shadow: inset 0 0 10px rgba(0, 255, 0, 0.2);
+      }
+
+      .message-input:focus {
+        box-shadow: inset 0 0 15px rgba(0, 255, 0, 0.3);
+      }
+
+      .send-btn {
+        background: rgba(0, 255, 0, 0.1);
+        border: 2px solid #0f0;
+        color: #0f0;
+        padding: 8px 20px;
+        font-family: "VT323", monospace;
+        font-size: 20px;
+        cursor: pointer;
+        text-shadow: 0 0 5px #0f0;
+        transition: all 0.3s;
+      }
+
+      .send-btn:hover {
+        background: rgba(0, 255, 0, 0.2);
+        box-shadow: 0 0 15px rgba(0, 255, 0, 0.5);
+      }
+
+      /* Right Panel */
+      .side-panel {
+        width: 350px;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+      }
+
+      .panel-box {
+        border: 2px solid #0f0;
+        background: rgba(0, 17, 0, 0.6);
+        padding: 20px;
+        box-shadow: inset 0 0 30px rgba(0, 255, 0, 0.1),
+          0 0 20px rgba(0, 255, 0, 0.2);
+      }
+
+      .panel-title {
+        font-size: 22px;
+        color: #0f0;
+        margin-bottom: 15px;
+        text-shadow: 0 0 5px #0f0;
+        border-bottom: 1px solid #0f0;
+        padding-bottom: 8px;
+        letter-spacing: 2px;
+      }
+
+      .panel-content {
+        font-size: 18px;
+        line-height: 1.5;
+        color: #00dd00;
+        text-shadow: 0 0 2px #0f0;
+      }
+
+      /* Status Bar removed */
+
+      ::-webkit-scrollbar {
+        width: 10px;
+      }
+
+      ::-webkit-scrollbar-track {
+        background: rgba(0, 0, 0, 0.5);
+      }
+
+      ::-webkit-scrollbar-thumb {
+        background: #0f0;
+        box-shadow: 0 0 5px #0f0;
+      }
+
+      /* Ambient background (barely visible) */
+      .ambient-bg {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(
+            180deg,
+            transparent 0%,
+            rgba(0, 50, 50, 0.05) 50%,
+            transparent 100%
+          ),
+          radial-gradient(
+            ellipse at 20% 30%,
+            rgba(0, 100, 100, 0.03) 0%,
+            transparent 50%
+          ),
+          radial-gradient(
+            ellipse at 80% 70%,
+            rgba(0, 100, 100, 0.03) 0%,
+            transparent 50%
+          );
+        pointer-events: none;
+        z-index: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="ambient-bg"></div>
+    <div class="crt-container">
+      <div class="container">
+        <!-- Main Terminal -->
+        <div class="main-terminal">
+          <div class="terminal-header">
+            ═══ MEDICAL LICENSE REAUTHORIZATION TERMINAL ═══
+          </div>
+
+          <div class="chat-area" id="chatArea">
+            <div class="message examiner">
+              <span class="message-prefix">&gt; EXAMINER:</span>
+              SYSTEM ONLINE. DR. HOUSE MEDICAL LICENSE REAUTHORIZATION PROTOCOL
+              INITIATED. YOU MUST ANSWER 7 CONSECUTIVE QUESTIONS CORRECTLY TO
+              RESTORE FULL PRIVILEGES. INCORRECT ANSWERS WILL RESET PROGRESS.
+              PREPARE FOR QUESTION 1.
+            </div>
+
+            <div class="message examiner">
+              <span class="message-prefix">&gt; EXAMINER:</span>
+              QUESTION 1: A 45-YEAR-OLD MALE PRESENTS WITH SUDDEN ONSET SEVERE
+              HEADACHE, PHOTOPHOBIA, AND NECK STIFFNESS. LUMBAR PUNCTURE SHOWS
+              XANTHOCHROMIA. MOST LIKELY DIAGNOSIS?
+            </div>
+          </div>
+
+          <div class="input-area">
+            <span class="input-prompt">&gt; PLAYER:</span>
+            <input
+              type="text"
+              class="message-input"
+              id="messageInput"
+              placeholder="TYPE RESPONSE..."
+              onkeypress="handleKeyPress(event)"
+            />
+            <button class="send-btn" onclick="sendMessage()">SEND</button>
+          </div>
+        </div>
+
+        <!-- Right Panel -->
+        <div class="side-panel">
+          <div class="panel-box">
+            <div class="panel-title">TIMER:</div>
+            <div class="timer-display" id="timer">00:05</div>
+          </div>
+
+          <div class="panel-box">
+            <div class="panel-title">PROGRESS:</div>
+            <div class="panel-content">
+              <div class="progress-label">QUESTIONS CORRECT:</div>
+              <div class="progress-blocks">
+                <span class="block-empty">▓</span
+                ><span class="block-empty">▓</span
+                ><span class="block-empty">▓</span
+                ><span class="block-empty">▓</span
+                ><span class="block-empty">▓</span
+                ><span class="block-empty">▓</span
+                ><span class="block-empty">▓</span>
+              </div>
+              <div class="progress-label">(0/7)</div>
+            </div>
+          </div>
+
+          <div class="panel-box">
+            <div class="panel-title">MISSION BRIEF:</div>
+            <div class="panel-content">
+              REAUTHORIZE HOUSE'S APPEAL — ANSWER 7 CONSECUTIVE MEDICAL
+              QUESTIONS CORRECTLY. FAILURE RESULTS IN PERMANENT LICENSE
+              REVOCATION. TIME IS CRITICAL. LIVES DEPEND ON YOUR SUCCESS.
+            </div>
+          </div>
+
+          <div class="panel-box">
+            <div class="panel-title">CASE STATUS:</div>
+            <div class="panel-content">
+              PATIENT: SOFIA NIEMI<br />
+              CONDITION: CRITICAL<br />
+              TIME REMAINING: 03:47:22<br />
+              DIAGNOSIS REQUIRED: YES<br />
+              CLEARANCE LEVEL: RESTRICTED
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      let correctAnswers = 0;
+      let timerValue = 7;
+      let timerInterval;
+      let currentSessionId = 0;
+
+      // Initialize on page load
+      async function initialize() {
+        try {
+          const response = await fetch("/license-exam/chat", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              content: "start",
+              session_id: currentSessionId,
+            }),
+          });
+
+          const data = await response.json();
+          handleServerResponse(data);
+        } catch (error) {
+          console.error("Error initializing:", error);
+          addMessage("SYSTEM ERROR. CONNECTION FAILED.", "examiner");
+        }
+      }
+
+      function startTimer(seconds = 7) {
+        clearInterval(timerInterval);
+        timerValue = seconds;
+        updateTimerDisplay();
+
+        timerInterval = setInterval(() => {
+          timerValue--;
+          updateTimerDisplay();
+
+          if (timerValue <= 0) {
+            clearInterval(timerInterval);
+            handleTimeout();
+          }
+        }, 1000);
+      }
+
+      async function handleTimeout() {
+        addMessage("TIME EXPIRED. ANSWER RECORDED AS INCORRECT.", "examiner");
+
+        try {
+          const response = await fetch("/license-exam/chat", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              content: "__TIMEOUT__",
+              session_id: currentSessionId,
+            }),
+          });
+
+          const data = await response.json();
+          handleServerResponse(data);
+        } catch (error) {
+          console.error("Error handling timeout:", error);
+        }
+      }
+
+      function updateTimerDisplay() {
+        const timerEl = document.getElementById("timer");
+        const minutes = Math.floor(timerValue / 60);
+        const seconds = timerValue % 60;
+        timerEl.textContent = `00:${String(seconds).padStart(2, "0")}`;
+        timerEl.style.color = timerValue <= 2 ? "#ff0000" : "#ff3300";
+      }
+
+      function handleKeyPress(event) {
+        if (event.key === "Enter") {
+          sendMessage();
+        }
+      }
+
+      async function sendMessage() {
+        const input = document.getElementById("messageInput");
+        const message = input.value.trim();
+
+        if (message) {
+          clearInterval(timerInterval);
+          addMessage(message, "player");
+          input.value = "";
+          input.disabled = true;
+
+          try {
+            const response = await fetch("/license-exam/chat", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({
+                content: message,
+                session_id: currentSessionId,
+              }),
+            });
+
+            const data = await response.json();
+            handleServerResponse(data);
+          } catch (error) {
+            console.error("Error sending message:", error);
+            addMessage("SYSTEM ERROR. UNABLE TO PROCESS RESPONSE.", "examiner");
+          } finally {
+            input.disabled = false;
+            input.focus();
+          }
+        }
+      }
+
+      function handleServerResponse(data) {
+        correctAnswers = data.correct_count || 0;
+        updateProgress();
+
+        if (data.type === "question") {
+          addMessage(data.question, "examiner");
+          startTimer(data.timer_seconds || 7);
+        } else if (data.type === "correct") {
+          addMessage(data.message, "examiner");
+          if (correctAnswers >= 7) {
+            setTimeout(() => {
+              addMessage(
+                "ALL QUESTIONS ANSWERED CORRECTLY. LICENSE REAUTHORIZED. ACCESS GRANTED TO PATIENT FILES.",
+                "examiner"
+              );
+            }, 1000);
+          } else {
+            setTimeout(() => {
+              addMessage(data.next_question, "examiner");
+              startTimer(data.timer_seconds || 7);
+            }, 1500);
+          }
+        } else if (data.type === "wrong") {
+          addMessage(data.message, "examiner");
+          setTimeout(() => {
+            addMessage(data.next_question, "examiner");
+            startTimer(data.timer_seconds || 7);
+          }, 2000);
+        } else if (data.type === "timeout") {
+          addMessage(data.message, "examiner");
+          setTimeout(() => {
+            addMessage(data.next_question, "examiner");
+            startTimer(data.timer_seconds || 7);
+          }, 2000);
+        }
+      }
+
+      function addMessage(text, type) {
+        const chatArea = document.getElementById("chatArea");
+        const messageDiv = document.createElement("div");
+        messageDiv.className = `message ${type}`;
+
+        const prefix = type === "player" ? "&gt; PLAYER:" : "&gt; EXAMINER:";
+        messageDiv.innerHTML = `<span class="message-prefix">${prefix}</span> ${text}`;
+
+        chatArea.appendChild(messageDiv);
+        chatArea.scrollTop = chatArea.scrollHeight;
+      }
+
+      function updateProgress() {
+        const progressEl = document.querySelector(".progress-blocks");
+        let html = "";
+        for (let i = 0; i < 7; i++) {
+          if (i < correctAnswers) {
+            html += '<span class="block-filled">▓</span>';
+          } else {
+            html += '<span class="block-empty">▓</span>';
+          }
+        }
+        progressEl.innerHTML = html;
+
+        document.querySelector(
+          ".side-panel .progress-label:last-child"
+        ).textContent = `(${correctAnswers}/7)`;
+      }
+
+      // Initialize on page load
+      window.addEventListener("DOMContentLoaded", initialize);
+    </script>
+  </body>
+</html>

@@ -48,6 +48,26 @@ async def chat_with_ai(session_id: int, request: Request, db: Session = Depends(
 
     return {"response": ai_response}
 
+@router.post("/license-exam/chat")
+@limiter.limit("7/minute")
+async def chat_license_exam(
+    request: Request,
+    db: Session = Depends(get_db),
+    user=Depends(get_current_user),
+):
+    """
+    Direct chat endpoint for the License Exam phase.
+    No chat sessions required.
+    """
+    data = await request.json()
+    user_message = {"content": data.get("message", "")}
+
+    # Use your LicenseExam logic directly
+    ai_response = await ai_license.handle_message(user_message, user, db)
+
+    # return AI response directly for frontend
+    return {"response": ai_response}
+
 @router.get("/game-state", response_model=GameStateResponse)
 async def get_game_state(
     db: Session = Depends(get_db),
