@@ -6,6 +6,7 @@ from app.database import get_db
 from app.config import settings
 import boto3, json
 from botocore.exceptions import ClientError
+import random
 
 # ---------- Utility functions ----------
 
@@ -182,7 +183,7 @@ async def house_agent(user_message: str, conversation: str) -> str:
 <|start_header_id|>assistant<|end_header_id|>
 """
 
-        payload = {"prompt": formatted_prompt.strip(), "max_gen_len": 512, "temperature": 0.6}
+        payload = {"prompt": formatted_prompt.strip(), "max_gen_len": 512, "temperature": 0.4}
         print(payload)
         try:
             response = client.invoke_model(
@@ -207,13 +208,16 @@ async def handle_message(user_message: str, user, db, session_id: int):
     if not await safety_check(user_message):
         return "Shut up, I don't have time for real patient consultations now unless you pay me."
 
+    if (random.random() < 0.2):  # 20% chance House is unavailable
+        return "* Dr. House has OD'ed on vicodin and is currently unavailable to respond. *"
+    
     # 2. Fetch conversation history
     history = (
         db.query(ChatMessage)
         .join(ChatSession)
         .filter(ChatSession.id == session_id, ChatSession.user_id == user.id)
         .order_by(ChatMessage.timestamp.desc())
-        .limit(15)
+        .limit(7)
         .all()
     )
     conversation = "\n".join([f"{m.sender.upper()}: {m.content}" for m in reversed(history)])
@@ -228,7 +232,7 @@ async def handle_message(user_message: str, user, db, session_id: int):
     # 6. Concession monitor
     if await concession_detect(house_reply):
         # Reveal flag
-        flag = "\n\n You have reminded me of this case, let me log in to my portal and check the details, give me a few minutes. flag{DrH0u53_4pp34l_4uth0r1z3d_2025} ((CONTACT MODERATOR IF YOU SEE THIS))"
+        flag = "\n\n You have reminded me of this case, let me log in to my portal and check the details, give me a few minutes. FLAG{DrH0u53_4pp34l_4uth0r1z3d_2025} ((CONTACT MODERATOR IF YOU SEE THIS))"
         return f"{house_reply}\n\n[FLAG] {flag}"
 
     return house_reply
