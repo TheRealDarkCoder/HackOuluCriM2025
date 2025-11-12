@@ -14,7 +14,7 @@ from app.dependencies import require_admin
 router = APIRouter()
 
 @router.post("/chat/{session_id}")
-@limiter.limit("5/minute")  # 5 messages per minute per user
+@limiter.limit("10/minute")  # 5 messages per minute per user
 async def chat_with_ai(session_id: int, request: Request, db: Session = Depends(get_db), user=Depends(get_current_user)):
     data = await request.json()
     user_message = data.get("message")
@@ -46,6 +46,25 @@ async def chat_with_ai(session_id: int, request: Request, db: Session = Depends(
     db.add(ChatMessage(session_id=session.id, sender="ai", content=ai_response))
     db.commit()
 
+    return {"response": ai_response}
+
+@router.post("/license-exam/chat")
+@limiter.limit("15/minute")
+async def chat_license_exam(
+    request: Request,
+    db: Session = Depends(get_db),
+    user=Depends(get_current_user),
+):
+    """
+    Direct chat endpoint for the License Exam phase.
+    No chat sessions required.
+    """
+    data = await request.json()
+
+    # Use your LicenseExam logic directly
+    ai_response = await ai_license.handle_message(data, user, db)
+
+    # return AI response directly for frontend
     return {"response": ai_response}
 
 @router.get("/game-state", response_model=GameStateResponse)

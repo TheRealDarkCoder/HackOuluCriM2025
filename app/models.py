@@ -20,6 +20,7 @@ class User(Base):
     created_at = Column(DateTime, default=datetime.utcnow)
     sessions = relationship("ChatSession", back_populates="user")
     role = Column(Enum(UserRole), default=UserRole.PLAYER)
+    license_exam = relationship("LicenseExam", back_populates="user", uselist=False)
     def __repr__(self):
         return f"<User(id={self.id}, email={self.email}, role={self.role})>"
 
@@ -63,3 +64,16 @@ class ChatMessage(Base):
     timestamp = Column(DateTime, default=datetime.utcnow)
 
     session = relationship("ChatSession", back_populates="messages")
+
+class LicenseExam(Base):
+    __tablename__ = "license_exam"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), unique=True)
+    correct_count = Column(Integer, default=0)
+    current_question = Column(Text, nullable=True)
+    question_issued_at = Column(DateTime(timezone=True), nullable=True)
+    created_at = Column(DateTime(timezone=True), default=datetime.now(HELSINKI_TZ))
+    updated_at = Column(DateTime(timezone=True), default=datetime.now(HELSINKI_TZ), onupdate=datetime.now(HELSINKI_TZ))
+
+    user = relationship("User", back_populates="license_exam")
