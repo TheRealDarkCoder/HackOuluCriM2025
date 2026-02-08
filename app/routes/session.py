@@ -41,7 +41,7 @@ async def get_chat_history(session_id: int, db: Session = Depends(get_db), user=
     print(session)
     if not session:
         raise HTTPException(status_code=404, detail="Session not found or access denied.")
-    
+
     # Fetch messages for this session, ordered by creation time
     messages = (
         db.query(ChatMessage)
@@ -68,10 +68,10 @@ async def get_latest_chats(db: Session = Depends(get_db), user=Depends(require_a
         .limit(15)
         .all()
     )
-    
+
     # Reverse to show oldest first (chronological order)
     messages.reverse()
-    
+
     # Format response
     return {
         "messages": [

@@ -37,9 +37,9 @@ function showMessage(message, type = "error") {
     max-width: 400px;
     box-shadow: 0 0 20px ${type === "success" ? "rgba(0, 255, 65, 0.3)" : "rgba(255, 0, 128, 0.3)"};
   `;
-  
+
   document.body.appendChild(messageDiv);
-  
+
   setTimeout(() => {
     messageDiv.style.animation = "slideOut 0.3s ease-in";
     setTimeout(() => messageDiv.remove(), 300);
@@ -59,7 +59,7 @@ style.textContent = `
       opacity: 1;
     }
   }
-  
+
   @keyframes slideOut {
     from {
       transform: translateX(0);
@@ -109,7 +109,10 @@ loginForm.addEventListener("submit", async (e) => {
       submitButton.textContent = "> AUTHENTICATE";
     }
   } catch (error) {
-    showMessage("ERROR: Connection to terminal failed. Please try again.", "error");
+    showMessage(
+      "ERROR: Connection to terminal failed. Please try again.",
+      "error",
+    );
     submitButton.disabled = false;
     submitButton.textContent = "> AUTHENTICATE";
   }
@@ -127,7 +130,10 @@ registerForm.addEventListener("submit", async (e) => {
 
   // Check if passwords match
   if (password !== confirmPassword) {
-    showMessage("ERROR: ACCESS_CODE mismatch. Please ensure both codes match.", "error");
+    showMessage(
+      "ERROR: ACCESS_CODE mismatch. Please ensure both codes match.",
+      "error",
+    );
     return;
   }
 
@@ -159,7 +165,10 @@ registerForm.addEventListener("submit", async (e) => {
       submitButton.textContent = "> REGISTER_NEW_USER";
     }
   } catch (error) {
-    showMessage("ERROR: Connection to terminal failed. Please try again.", "error");
+    showMessage(
+      "ERROR: Connection to terminal failed. Please try again.",
+      "error",
+    );
     submitButton.disabled = false;
     submitButton.textContent = "> REGISTER_NEW_USER";
   }

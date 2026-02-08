@@ -16,10 +16,10 @@ templates = Jinja2Templates(directory="templates")
 async def dashboard(request: Request, db: Session = Depends(get_db)):
     """Render the dashboard page (protected route)."""
     user = get_current_user(request, db)
-    
+
     if not user:
         return RedirectResponse(url="/", status_code=status.HTTP_303_SEE_OTHER)
-    
+
     state = db.query(GameState).first()
     phase = state.current_phase if state else GamePhase.RECEPTIONIST
 
@@ -31,13 +31,13 @@ async def dashboard(request: Request, db: Session = Depends(get_db)):
 async def project(request: Request, db: Session = Depends(get_db)):
     """Render the projected page."""
     user = get_current_user(request, db)
-    
+
     if not user:
         return RedirectResponse(url="/", status_code=status.HTTP_303_SEE_OTHER)
-    
+
     if user.role is not UserRole.ADMIN:
         return RedirectResponse(url="/dashboard", status_code=status.HTTP_303_SEE_OTHER)
-    
+
     state = db.query(GameState).first()
     phase = state.current_phase if state else GamePhase.RECEPTIONIST
     HELSINKI_TZ = timezone(timedelta(hours=2))
@@ -66,13 +66,13 @@ async def project(request: Request, db: Session = Depends(get_db)):
 async def project(request: Request, db: Session = Depends(get_db)):
     """Render the Control page."""
     user = get_current_user(request, db)
-    
+
     if not user:
         return RedirectResponse(url="/", status_code=status.HTTP_303_SEE_OTHER)
-    
+
     if user.role is not UserRole.ADMIN:
         return RedirectResponse(url="/dashboard", status_code=status.HTTP_303_SEE_OTHER)
-    
+
 
     template_name = "admin_control.html"
     return templates.TemplateResponse(template_name, {"request": request, "user": user})

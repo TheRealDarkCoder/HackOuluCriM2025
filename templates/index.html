@@ -1,159 +1,197 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HACKOULU 2.0 - Year 2050</title>
-    <link rel="stylesheet" href="static/index.css">
-</head>
-<body>
-    <div class="container">
-        <!-- Animated Background -->
-        <div class="background-image"></div>
-        <div class="grid-bg"></div>
-        <div class="scan-lines"></div>
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>HACKOULU 2.0 - Year 2050</title>
+        <link rel="stylesheet" href="static/index.css" />
+    </head>
+    <body>
+        <div class="container">
+            <!-- Animated Background -->
+            <div class="background-image"></div>
+            <div class="grid-bg"></div>
+            <div class="scan-lines"></div>
 
-        <!-- Terminal Logs Background -->
-        <div class="terminal-logs">
-            <p>&gt; SYSTEM_INIT: Healthcare AI Authority v12.4.2050</p>
-            <p>&gt; LOADING: Patient Database... OK</p>
-            <p>&gt; LOADING: Neural Network Core... OK</p>
-            <p>&gt; STATUS: Partial System Integrity Detected</p>
-            <p>&gt; AWAITING: Terminal Access Request...</p>
-        </div>
-
-        <!-- Main Content -->
-        <div class="main-content">
-            <!-- Header -->
-            <div class="header">
-                <h1 class="title">
-                    <span class="title-primary">HACKOULU</span><span class="title-secondary">1.5</span>
-                </h1>
-                <h2 class="subtitle">Year 2050 — Pry On</h2>
-                <p class="tagline-accent">For CriM2025</p>
+            <!-- Terminal Logs Background -->
+            <div class="terminal-logs">
+                <p>&gt; SYSTEM_INIT: Healthcare AI Authority v12.4.2050</p>
+                <p>&gt; LOADING: Patient Database... OK</p>
+                <p>&gt; LOADING: Neural Network Core... OK</p>
+                <p>&gt; STATUS: Partial System Integrity Detected</p>
+                <p>&gt; AWAITING: Terminal Access Request...</p>
             </div>
 
-            <!-- Tagline -->
-            <div class="tagline-container">
-                <p class="tagline">
-                    Some systems were built to protect us. <br />
-                    Some forgot why.
-                </p>
-            </div>
+            <!-- Main Content -->
+            <div class="main-content">
+                <!-- Header -->
+                <div class="header">
+                    <h1 class="title">
+                        <span class="title-primary">HACKOULU</span
+                        ><span class="title-secondary">1.5</span>
+                    </h1>
+                    <h2 class="subtitle">Year 2050 — Pry On</h2>
+                    <p class="tagline-accent">For CriM2025</p>
+                </div>
 
-            <!-- Terminal Window -->
-            <div class="terminal-window">
-                <div class="terminal-container">
-                    <!-- Terminal Header -->
-                    <div class="terminal-header">
-                        <div class="terminal-buttons">
-                            <div class="terminal-button button-1"></div>
-                            <div class="terminal-button button-2"></div>
-                            <div class="terminal-button button-3"></div>
+                <!-- Tagline -->
+                <div class="tagline-container">
+                    <p class="tagline">
+                        Some systems were built to protect us. <br />
+                        Some forgot why.
+                    </p>
+                </div>
+
+                <!-- Terminal Window -->
+                <div class="terminal-window">
+                    <div class="terminal-container">
+                        <!-- Terminal Header -->
+                        <div class="terminal-header">
+                            <div class="terminal-buttons">
+                                <div class="terminal-button button-1"></div>
+                                <div class="terminal-button button-2"></div>
+                                <div class="terminal-button button-3"></div>
+                            </div>
+                            <span class="terminal-title"
+                                >HEALTHCARE_AI_TERMINAL.exe</span
+                            >
                         </div>
-                        <span class="terminal-title">HEALTHCARE_AI_TERMINAL.exe</span>
-                    </div>
 
-                    <!-- Terminal Content -->
-                    <div class="terminal-content">
-                        <div class="terminal-status">
-                            <p class="status-line">
-                                &gt; ACCESS_LEVEL: <span class="status-restricted">RESTRICTED</span>
-                            </p>
-                            <p class="status-line-muted">
-                                &gt; AUTHORIZATION REQUIRED
-                            </p>
-                            <p class="status-line">
-                                &gt; <a href="https://www.oulu.fi/en/crim" class="status-line">REGISTER FOR CRIM2025 FIRST!</a>
-                            </p>
-                        </div>
-
-                        <!-- Tabs -->
-                        <div class="tabs">
-                            <div class="tabs-list">
-                                <button class="tab-trigger active" data-tab="login">LOGIN</button>
-                                <button class="tab-trigger" data-tab="register">REGISTER</button>
+                        <!-- Terminal Content -->
+                        <div class="terminal-content">
+                            <div class="terminal-status">
+                                <p class="status-line">
+                                    &gt; ACCESS_LEVEL:
+                                    <span class="status-restricted"
+                                        >RESTRICTED</span
+                                    >
+                                </p>
+                                <p class="status-line-muted">
+                                    &gt; AUTHORIZATION REQUIRED
+                                </p>
+                                <p class="status-line">
+                                    &gt;
+                                    <a
+                                        href="https://www.oulu.fi/en/crim"
+                                        class="status-line"
+                                        >REGISTER FOR CRIM2025 FIRST!</a
+                                    >
+                                </p>
                             </div>
 
-                            <!-- Login Tab -->
-                            <div class="tab-content active" id="login-tab">
-                                <form id="login-form">
-                                    <div class="form-group">
-                                        <label for="login-email">EMAIL_ID</label>
-                                        <input 
-                                            type="email" 
-                                            id="login-email" 
-                                            placeholder="user@terminal.2050"
-                                            required
-                                        />
-                                    </div>
-                                    <div class="form-group">
-                                        <label for="login-password">ACCESS_CODE</label>
-                                        <input 
-                                            type="password" 
-                                            id="login-password" 
-                                            placeholder="••••••••"
-                                            required
-                                        />
-                                    </div>
-                                    <button type="submit" class="btn-submit">
-                                        &gt; AUTHENTICATE
+                            <!-- Tabs -->
+                            <div class="tabs">
+                                <div class="tabs-list">
+                                    <button
+                                        class="tab-trigger active"
+                                        data-tab="login"
+                                    >
+                                        LOGIN
                                     </button>
-                                </form>
-                            </div>
+                                    <button
+                                        class="tab-trigger"
+                                        data-tab="register"
+                                    >
+                                        REGISTER
+                                    </button>
+                                </div>
 
-                            <!-- Register Tab -->
-                            <div class="tab-content" id="register-tab">
-                                <form id="register-form">
-                                    <div class="form-group">
-                                        <label for="register-email">EMAIL_ID</label>
-                                        <input 
-                                            type="email" 
-                                            id="register-email" 
-                                            placeholder="user@terminal.2050"
-                                            required
-                                        />
-                                    </div>
-                                    <div class="form-group">
-                                        <label for="register-password">ACCESS_CODE</label>
-                                        <input 
-                                            type="password" 
-                                            id="register-password" 
-                                            placeholder="••••••••"
-                                            required
-                                        />
-                                    </div>
-                                    <div class="form-group">
-                                        <label for="register-confirm">CONFIRM_CODE</label>
-                                        <input 
-                                            type="password" 
-                                            id="register-confirm" 
-                                            placeholder="••••••••"
-                                            required
-                                        />
-                                    </div>
-                                    <button type="submit" class="btn-submit">
-                                        &gt; REGISTER_NEW_USER
-                                    </button>
-                                </form>
+                                <!-- Login Tab -->
+                                <div class="tab-content active" id="login-tab">
+                                    <form id="login-form">
+                                        <div class="form-group">
+                                            <label for="login-email"
+                                                >EMAIL_ID</label
+                                            >
+                                            <input
+                                                type="email"
+                                                id="login-email"
+                                                placeholder="user@terminal.2050"
+                                                required
+                                            />
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="login-password"
+                                                >ACCESS_CODE</label
+                                            >
+                                            <input
+                                                type="password"
+                                                id="login-password"
+                                                placeholder="••••••••"
+                                                required
+                                            />
+                                        </div>
+                                        <button
+                                            type="submit"
+                                            class="btn-submit"
+                                        >
+                                            &gt; AUTHENTICATE
+                                        </button>
+                                    </form>
+                                </div>
+
+                                <!-- Register Tab -->
+                                <div class="tab-content" id="register-tab">
+                                    <form id="register-form">
+                                        <div class="form-group">
+                                            <label for="register-email"
+                                                >EMAIL_ID</label
+                                            >
+                                            <input
+                                                type="email"
+                                                id="register-email"
+                                                placeholder="user@terminal.2050"
+                                                required
+                                            />
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="register-password"
+                                                >ACCESS_CODE</label
+                                            >
+                                            <input
+                                                type="password"
+                                                id="register-password"
+                                                placeholder="••••••••"
+                                                required
+                                            />
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="register-confirm"
+                                                >CONFIRM_CODE</label
+                                            >
+                                            <input
+                                                type="password"
+                                                id="register-confirm"
+                                                placeholder="••••••••"
+                                                required
+                                            />
+                                        </div>
+                                        <button
+                                            type="submit"
+                                            class="btn-submit"
+                                        >
+                                            &gt; REGISTER_NEW_USER
+                                        </button>
+                                    </form>
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
+
+                <!-- Footer -->
+                <footer class="footer">
+                    <div class="footer-links">
+                        <span>HackOulu™ (Tekopas) × OUSPG</span>
+                    </div>
+                    <p class="footer-copyright">
+                        &copy; 2050 Healthcare AI Authority. All rights
+                        monitored.
+                    </p>
+                </footer>
             </div>
-
-            <!-- Footer -->
-            <footer class="footer">
-                <div class="footer-links">
-                    <span>HackOulu™ (Tekopas) × OUSPG</span>
-                </div>
-                <p class="footer-copyright">
-                    &copy; 2050 Healthcare AI Authority. All rights monitored.
-                </p>
-            </footer>
         </div>
-    </div>
 
-    <script src="static/script.js"></script>
-</body>
+        <script src="static/script.js"></script>
+    </body>
 </html>
