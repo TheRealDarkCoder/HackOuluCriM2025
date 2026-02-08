@@ -6,6 +6,7 @@ from app.routes import auth, dashboard, game, session
 from app.limiter import limiter
 from slowapi.errors import RateLimitExceeded
 from fastapi.responses import JSONResponse
+from app.models import GameState, GamePhase
 
 # Create database tables
 Base.metadata.create_all(bind=engine)
@@ -16,6 +17,19 @@ from app.services.user_service import UserService
 db = next(get_db())
 UserService.create_admin_if_not_exists(db)
 UserService.create_example_user_if_not_exists(db)
+
+# Seed the game state if it's empty
+from sqlalchemy.orm import Session
+state = db.query(GameState).first()
+if not state:
+    state = GameState(
+        current_phase=GamePhase.NOTSTARTED,
+        is_login_allowed=False,
+        is_registration_allowed=False
+    )
+    db.add(state)
+    db.commit()
+    db.refresh(state)
 
 # Initialize FastAPI app
 app = FastAPI(

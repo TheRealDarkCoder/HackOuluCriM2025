@@ -13,7 +13,7 @@ class UserRole(enum.Enum):
 
 class User(Base):
     __tablename__ = "users"
-    
+
     id = Column(Integer, primary_key=True, index=True)
     email = Column(String(255), unique=True, index=True, nullable=False)
     hashed_password = Column(String(255), nullable=False)
@@ -39,6 +39,8 @@ class GameState(Base):
     current_phase = Column(Enum(GamePhase), default=GamePhase.RECEPTIONIST)
     end_at = Column(DateTime(timezone=True), nullable=True)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    is_login_allowed = Column(Boolean, default=False)
+    is_registration_allowed = Column(Boolean, default=False)
 
 class ChatSession(Base):
     __tablename__ = "chat_sessions"

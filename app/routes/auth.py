@@ -19,10 +19,10 @@ templates = Jinja2Templates(directory="templates")
 async def get_index(request: Request, db: Session = Depends(get_db)):
     """Render the login/register page."""
     user = get_current_user(request, db)
-    
+
     if user:
         return RedirectResponse(url="/dashboard", status_code=status.HTTP_303_SEE_OTHER)
-    
+
     return templates.TemplateResponse(request=request, name="index.html")
 
 @router.post("/register")
@@ -34,13 +34,12 @@ async def register(
     db: Session = Depends(get_db)
 ):
     state = db.query(GameState).first()
-    phase = state.current_phase if state else GamePhase.NOTSTARTED
-    if(phase == GamePhase.NOTSTARTED):
+    if state and not state.is_registration_allowed:
         return JSONResponse(
             status_code=status.HTTP_400_BAD_REQUEST,
             content={
                 "success": False,
-                "message": "ERROR: Registration is not allowed at this phase."
+                "message": "ERROR: Registration is currently disabled. Please try again later."
             }
         )
     """Handle user registration."""
@@ -53,7 +52,7 @@ async def register(
                 "message": "ERROR: ACCESS_CODE mismatch. Please ensure both codes match."
             }
         )
-    
+
     # Check if user already exists
     if UserService.user_exists(db, email):
         return JSONResponse(
@@ -63,7 +62,7 @@ async def register(
                 "message": "ERROR: User with this EMAIL_ID already exists in the system."
             }
         )
-    
+
     try:
         # Create new user
         user_data = UserCreate(
@@ -72,14 +71,14 @@ async def register(
             confirm_password=confirm_password
         )
         new_user = UserService.create_user(db, user_data)
-        
+
         # Create access token
         access_token_expires = timedelta(minutes=settings.access_token_expire_minutes)
         access_token = create_access_token(
             data={"sub": new_user.email},
             expires_delta=access_token_expires
         )
-        
+
         response = JSONResponse(
             content={
                 "success": True,
@@ -94,9 +93,9 @@ async def register(
             max_age=settings.access_token_expire_minutes * 60,
             samesite="lax"
         )
-        
+
         return response
-        
+
     except Exception as e:
         db.rollback()
         return JSONResponse(
@@ -114,20 +113,21 @@ async def login(
     password: str = Form(...),
     db: Session = Depends(get_db)
 ):
-    state = db.query(GameState).first()
-    phase = state.current_phase if state else GamePhase.NOTSTARTED
-    if(phase == GamePhase.NOTSTARTED and email not in ["admin@hackoulu.fi", "player@hackoulu.fi"]):
-        return JSONResponse(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            content={
-                "success": False,
-                "message": "ERROR: Login is not allowed at this phase."
-            }
-        )
-    """Handle user login."""
+    """Authenticate user and create access token."""
     # Authenticate user
+    state = db.query(GameState).first()
+    if state and not state.is_login_allowed:
+        print(state)
+        # Allow admin users to bypass login restriction
+        if email != "admin@hackoulu.fi":
+            return JSONResponse(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                content={
+                    "success": False,
+                    "message": "ERROR: Login is currently disabled. Please try again later."
+                }
+            )
     user = UserService.authenticate_user(db, email, password)
-    
     if not user:
         return JSONResponse(
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -136,14 +136,14 @@ async def login(
                 "message": "ERROR: Invalid EMAIL_ID or ACCESS_CODE. Access denied."
             }
         )
-    
+
     # Create access token
     access_token_expires = timedelta(minutes=settings.access_token_expire_minutes)
     access_token = create_access_token(
         data={"sub": user.email},
         expires_delta=access_token_expires
     )
-    
+
     response = JSONResponse(
         content={
             "success": True,
@@ -158,7 +158,7 @@ async def login(
         max_age=settings.access_token_expire_minutes * 60,
         samesite="lax"
     )
-    
+
     return response
 
 @router.get("/logout")
