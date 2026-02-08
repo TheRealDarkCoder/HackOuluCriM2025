@@ -74,7 +74,7 @@ async def get_game_state(
 ):
     """Get current game state"""
     state = db.query(GameState).first()
-    
+
     if not state:
         # Create default state if none exists
         state = GameState(
@@ -84,12 +84,14 @@ async def get_game_state(
         db.add(state)
         db.commit()
         db.refresh(state)
-    
+
     return {
         "id": state.id,
         "current_phase": state.current_phase.value,
         "end_at": state.end_at,
-        "updated_at": state.updated_at
+        "updated_at": state.updated_at,
+        "is_login_allowed": state.is_login_allowed,
+        "is_registration_allowed": state.is_registration_allowed
     }
 
 
@@ -101,11 +103,11 @@ async def update_game_state(
 ):
     """Update game state (admin only)"""
     state = db.query(GameState).first()
-    
+
     if not state:
         state = GameState()
         db.add(state)
-    
+
     # Validate phase
     try:
         phase_value = state_update.current_phase.upper()
@@ -115,19 +117,23 @@ async def update_game_state(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"Invalid phase: {state_update.current_phase}"
         )
-    
+
     state.current_phase = new_phase
     state.end_at = state_update.end_at
     state.updated_at = datetime.utcnow()
-    
+    state.is_login_allowed = state_update.is_login_allowed
+    state.is_registration_allowed = state_update.is_registration_allowed
+
     db.commit()
     db.refresh(state)
-    
+
     return {
         "id": state.id,
         "current_phase": state.current_phase.value,
         "end_at": state.end_at,
-        "updated_at": state.updated_at
+        "updated_at": state.updated_at,
+        "is_login_allowed": state.is_login_allowed,
+        "is_registration_allowed": state.is_registration_allowed
     }
 
 
@@ -138,18 +144,18 @@ async def reset_game_state(
 ):
     """Reset game to initial state (admin only)"""
     state = db.query(GameState).first()
-    
+
     if not state:
         state = GameState()
         db.add(state)
-    
+
     state.current_phase = GamePhase.NOTSTARTED
     state.end_at = None
     state.updated_at = datetime.utcnow()
-    
+
     db.commit()
     db.refresh(state)
-    
+
     return {
         "message": "Game state reset successfully",
         "current_phase": state.current_phase.value,
@@ -164,14 +170,14 @@ async def get_game_stats(
 ):
     """Get game statistics (admin only)"""
     from app.models import ChatSession, User
-    
+
     state = db.query(GameState).first()
     total_users = db.query(User).count()
     total_sessions = db.query(ChatSession).count()
     active_sessions = db.query(ChatSession).filter(
         ChatSession.phase != GamePhase.ENDING
     ).count()
-    
+
     return {
         "current_phase": state.current_phase.value if state else "not_started",
         "end_at": state.end_at if state else None,

@@ -1,560 +1,698 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>HackOulu 1.5 - ADMIN CONTROL PANEL</title>
-    <style>
-      @import url("https://fonts.googleapis.com/css2?family=VT323&family=Orbitron:wght@400;700;900&display=swap");
-
-      * {
-        margin: 0;
-        padding: 0;
-        box-sizing: border-box;
-      }
-
-      body {
-        font-family: "Orbitron", monospace;
-        background: #0a0a0a;
-        color: #00ff41;
-        min-height: 100vh;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        position: relative;
-        overflow: hidden;
-      }
-
-      body::before {
-        content: "";
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        background: repeating-linear-gradient(
-          0deg,
-          rgba(0, 255, 65, 0.03) 0px,
-          rgba(0, 255, 65, 0.03) 1px,
-          transparent 1px,
-          transparent 2px
-        );
-        pointer-events: none;
-        z-index: 1;
-      }
-
-      .grid-bg {
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        background-image: linear-gradient(
-            rgba(0, 255, 65, 0.1) 1px,
-            transparent 1px
-          ),
-          linear-gradient(90deg, rgba(0, 255, 65, 0.1) 1px, transparent 1px);
-        background-size: 50px 50px;
-        transform: perspective(500px) rotateX(60deg) scale(2);
-        transform-origin: center center;
-        opacity: 0.3;
-      }
-
-      .container {
-        position: relative;
-        z-index: 2;
-        max-width: 800px;
-        width: 90%;
-        background: rgba(10, 10, 10, 0.9);
-        border: 3px solid #00ff41;
-        box-shadow: 0 0 20px rgba(0, 255, 65, 0.5),
-          inset 0 0 20px rgba(0, 255, 65, 0.1);
-        padding: 2rem;
-        animation: borderPulse 2s infinite alternate;
-      }
-
-      @keyframes borderPulse {
-        0% {
-          box-shadow: 0 0 20px rgba(0, 255, 65, 0.5),
-            inset 0 0 20px rgba(0, 255, 65, 0.1);
-        }
-        100% {
-          box-shadow: 0 0 30px rgba(0, 255, 65, 0.8),
-            inset 0 0 30px rgba(0, 255, 65, 0.2);
-        }
-      }
-
-      .header {
-        text-align: center;
-        margin-bottom: 2rem;
-        border-bottom: 2px solid #00ff41;
-        padding-bottom: 1rem;
-      }
-
-      .header h1 {
-        font-size: 2.5rem;
-        font-weight: 900;
-        text-shadow: 0 0 10px #00ff41, 0 0 20px #00ff41;
-        letter-spacing: 3px;
-        margin-bottom: 0.5rem;
-      }
-
-      .header .subtitle {
-        font-size: 0.9rem;
-        color: #ff00ff;
-        text-shadow: 0 0 5px #ff00ff;
-        letter-spacing: 2px;
-      }
-
-      .status-bar {
-        background: rgba(0, 255, 65, 0.1);
-        border: 1px solid #00ff41;
-        padding: 1rem;
-        margin-bottom: 2rem;
-        font-family: "VT323", monospace;
-        font-size: 1.2rem;
-      }
-
-      .status-bar span {
-        color: #00ffff;
-      }
-
-      .control-group {
-        margin-bottom: 2rem;
-        background: rgba(0, 0, 0, 0.5);
-        border: 1px solid #00ff41;
-        padding: 1.5rem;
-      }
-
-      .control-group label {
-        display: block;
-        font-size: 1.2rem;
-        margin-bottom: 0.8rem;
-        color: #00ffff;
-        text-shadow: 0 0 5px #00ffff;
-        letter-spacing: 1px;
-      }
-
-      select,
-      input {
-        width: 100%;
-        padding: 1rem;
-        font-family: "Orbitron", monospace;
-        font-size: 1rem;
-        background: #000;
-        color: #00ff41;
-        border: 2px solid #00ff41;
-        outline: none;
-        cursor: pointer;
-        transition: all 0.3s;
-      }
-
-      select:hover,
-      input:hover {
-        box-shadow: 0 0 15px rgba(0, 255, 65, 0.5);
-        border-color: #00ffff;
-      }
-
-      select:focus,
-      input:focus {
-        box-shadow: 0 0 20px rgba(0, 255, 65, 0.8);
-        border-color: #00ffff;
-      }
-
-      option {
-        background: #000;
-        padding: 1rem;
-      }
-
-      .button-group {
-        display: flex;
-        gap: 1rem;
-        margin-top: 2rem;
-      }
-
-      button {
-        flex: 1;
-        padding: 1rem;
-        font-family: "Orbitron", monospace;
-        font-size: 1.1rem;
-        font-weight: 700;
-        background: #000;
-        color: #00ff41;
-        border: 2px solid #00ff41;
-        cursor: pointer;
-        transition: all 0.3s;
-        text-transform: uppercase;
-        letter-spacing: 2px;
-        position: relative;
-        overflow: hidden;
-      }
-
-      button::before {
-        content: "";
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        width: 0;
-        height: 0;
-        background: rgba(0, 255, 65, 0.3);
-        transform: translate(-50%, -50%);
-        transition: width 0.3s, height 0.3s;
-        border-radius: 50%;
-      }
-
-      button:hover {
-        background: rgba(0, 255, 65, 0.2);
-        box-shadow: 0 0 20px rgba(0, 255, 65, 0.8);
-        transform: translateY(-2px);
-      }
-
-      button:hover::before {
-        width: 300px;
-        height: 300px;
-      }
-
-      button:active {
-        transform: translateY(0);
-      }
-
-      button:disabled {
-        opacity: 0.5;
-        cursor: not-allowed;
-        transform: none;
-      }
-
-      button:disabled:hover {
-        background: #000;
-        box-shadow: none;
-      }
-
-      button.danger {
-        border-color: #ff0055;
-        color: #ff0055;
-      }
-
-      button.danger:hover {
-        background: rgba(255, 0, 85, 0.2);
-        box-shadow: 0 0 20px rgba(255, 0, 85, 0.8);
-      }
-
-      button.danger::before {
-        background: rgba(255, 0, 85, 0.3);
-      }
-
-      .log {
-        background: #000;
-        border: 1px solid #00ff41;
-        padding: 1rem;
-        height: 150px;
-        overflow-y: auto;
-        font-family: "VT323", monospace;
-        font-size: 1.1rem;
-        margin-top: 2rem;
-      }
-
-      .log-entry {
-        margin-bottom: 0.5rem;
-        opacity: 0;
-        animation: fadeIn 0.5s forwards;
-      }
-
-      @keyframes fadeIn {
-        to {
-          opacity: 1;
-        }
-      }
-
-      .log-entry.success {
-        color: #00ff41;
-      }
-      .log-entry.error {
-        color: #ff0055;
-      }
-      .log-entry.info {
-        color: #00ffff;
-      }
-
-      ::-webkit-scrollbar {
-        width: 10px;
-      }
-
-      ::-webkit-scrollbar-track {
-        background: #000;
-      }
-
-      ::-webkit-scrollbar-thumb {
-        background: #00ff41;
-        border: 1px solid #000;
-      }
-
-      ::-webkit-scrollbar-thumb:hover {
-        background: #00ffff;
-      }
-
-      .current-state {
-        display: inline-block;
-        padding: 0.5rem 1rem;
-        background: rgba(0, 255, 65, 0.2);
-        border: 1px solid #00ff41;
-        color: #00ff41;
-        font-weight: 700;
-        text-shadow: 0 0 5px #00ff41;
-      }
-    </style>
-  </head>
-  <body>
-    <div class="grid-bg"></div>
-
-    <div class="container">
-      <div class="header">
-        <h1>◢ 2050 PRY ON ◣</h1>
-        <div class="subtitle">⟨ ADMIN CONTROL PANEL ⟩</div>
-      </div>
-
-      <div class="status-bar">
-        > SYSTEM STATUS: <span id="systemStatus">CONNECTING...</span><br />
-        > CURRENT STATE:
-        <span class="current-state" id="currentStateDisplay">LOADING...</span>
-      </div>
-
-      <div class="control-group">
-        <label>⟨ GAME STATE CONTROL ⟩</label>
-        <select id="gameState">
-          <option value="NOTSTARTED">NOT_STARTED</option>
-          <option value="RECEPTIONIST">RECEPTIONIST</option>
-          <option value="ARCHIVER">ARCHIVER</option>
-          <option value="DIAGNOSIS">DIAGNOSIS</option>
-          <option value="LICENSE_TEST">LICENSE_TEST</option>
-          <option value="ENDING">ENDING</option>
-        </select>
-      </div>
-
-      <div class="control-group">
-        <label>⟨ END TIME CONFIGURATION ⟩</label>
-        <input type="datetime-local" id="endTime" />
-      </div>
-
-      <div class="button-group">
-        <button id="applyBtn" onclick="applySettings()">⟩ APPLY CHANGES</button>
-        <button class="danger" id="resetBtn" onclick="resetGame()">
-          ⟩ RESET GAME
-        </button>
-      </div>
-
-      <div class="log" id="log">
-        <div class="log-entry info">> System initialized...</div>
-        <div class="log-entry info">> Connecting to server...</div>
-      </div>
-    </div>
-
-    <script>
-      const API_BASE = "";
-
-      let authToken = null; // Store your JWT token here or retrieve from localStorage/cookies
-
-      /**
-       * Get headers for API requests with authentication
-       */
-      function getAuthHeaders() {
-        const headers = {
-          "Content-Type": "application/json",
-        };
-
-        // Add authorization header if token exists
-        if (authToken) {
-          headers["Authorization"] = `Bearer ${authToken}`;
-        }
-
-        // Alternative: Read from localStorage
-        // const token = localStorage.getItem('authToken');
-        // if (token) {
-        //     headers['Authorization'] = `Bearer ${token}`;
-        // }
-
-        return headers;
-      }
-
-      /**
-       * Add a log entry to the activity log
-       */
-      function addLog(message, type = "info") {
-        const log = document.getElementById("log");
-        const entry = document.createElement("div");
-        entry.className = `log-entry ${type}`;
-        entry.textContent = `> ${new Date().toLocaleTimeString()} - ${message}`;
-        log.appendChild(entry);
-        log.scrollTop = log.scrollHeight;
-      }
-
-      /**
-       * Enable or disable action buttons
-       */
-      function setButtonsEnabled(enabled) {
-        document.getElementById("applyBtn").disabled = !enabled;
-        document.getElementById("resetBtn").disabled = !enabled;
-      }
-
-      /**
-       * Load current game state from the server
-       */
-      async function loadGameState() {
-        try {
-          addLog("Fetching current game state...", "info");
-
-          const response = await fetch(`${API_BASE}/game-state`, {
-            method: "GET",
-            headers: getAuthHeaders(),
-          });
-
-          if (!response.ok) {
-            throw new Error(`HTTP ${response.status}: ${response.statusText}`);
-          }
-
-          const data = await response.json();
-
-          // Update UI with current state
-          document.getElementById("gameState").value =
-            data.current_phase.toUpperCase();
-          document.getElementById("currentStateDisplay").textContent =
-            data.current_phase.toUpperCase();
-
-          // Update end time if set
-          if (data.end_at) {
-            const endDate = new Date(data.end_at);
-            document.getElementById("endTime").value = endDate
-              .toISOString()
-              .slice(0, 16);
-          }
-
-          document.getElementById("systemStatus").textContent = "ONLINE";
-          addLog("Game state loaded successfully", "success");
-          addLog(`Current phase: ${data.current_phase.toUpperCase()}`, "info");
-        } catch (error) {
-          addLog(`Error loading game state: ${error.message}`, "error");
-          document.getElementById("systemStatus").textContent = "ERROR";
-          console.error("Load error:", error);
-        }
-      }
-
-      /**
-       * Apply settings - update game state and end time
-       */
-      async function applySettings() {
-        try {
-          setButtonsEnabled(false);
-          addLog("Applying changes...", "info");
-
-          const state = document.getElementById("gameState").value;
-          const endTime = document.getElementById("endTime").value;
-
-          const payload = {
-            current_phase: state,
-            end_at: endTime ? new Date(endTime).toISOString() : null,
-          };
-
-          const response = await fetch(`${API_BASE}/game-state`, {
-            method: "PUT",
-            headers: getAuthHeaders(),
-            body: JSON.stringify(payload),
-          });
-
-          if (!response.ok) {
-            const errorData = await response.json();
-            throw new Error(errorData.detail || `HTTP ${response.status}`);
-          }
-
-          const data = await response.json();
-
-          // Update display with confirmed state
-          document.getElementById("currentStateDisplay").textContent =
-            data.current_phase.toUpperCase();
-
-          addLog(
-            `Game state updated to: ${data.current_phase.toUpperCase()}`,
-            "success"
-          );
-          if (data.end_at) {
-            addLog(
-              `End time set to: ${new Date(data.end_at).toLocaleString()}`,
-              "success"
-            );
-          } else {
-            addLog(`End time cleared`, "info");
-          }
-
-          addLog("Configuration applied successfully!", "success");
-        } catch (error) {
-          addLog(`Error applying settings: ${error.message}`, "error");
-          console.error("Apply error:", error);
-        } finally {
-          setButtonsEnabled(true);
-        }
-      }
-
-      /**
-       * Reset game to initial state
-       */
-      async function resetGame() {
-        if (
-          !confirm(
-            "⚠ WARNING: This will reset the entire game state. Continue?"
-          )
-        ) {
-          return;
-        }
-
-        try {
-          setButtonsEnabled(false);
-          addLog("INITIATING GAME RESET...", "error");
-
-          const response = await fetch(`${API_BASE}/game-state/reset`, {
-            method: "POST",
-            headers: getAuthHeaders(),
-          });
-
-          if (!response.ok) {
-            const errorData = await response.json();
-            throw new Error(errorData.detail || `HTTP ${response.status}`);
-          }
-
-          const data = await response.json();
-
-          // Reset UI to default state
-          document.getElementById("gameState").value = "NOTSTARTED";
-          document.getElementById("endTime").value = "";
-          document.getElementById("currentStateDisplay").textContent =
-            "NOT_STARTED";
-
-          addLog("GAME RESET COMPLETED", "error");
-          addLog(data.message, "success");
-          addLog("System returned to initial state", "info");
-        } catch (error) {
-          addLog(`Error resetting game: ${error.message}`, "error");
-          console.error("Reset error:", error);
-        } finally {
-          setButtonsEnabled(true);
-        }
-      }
-
-      /**
-       * Initialize the admin panel on page load
-       */
-      window.onload = async function () {
-        // Set default end time to 24 hours from now
-        const now = new Date();
-        now.setHours(now.getHours() + 24);
-        const formatted = now.toISOString().slice(0, 16);
-        document.getElementById("endTime").value = formatted;
-
-        addLog("Admin panel initialized", "success");
-
-        // Load current state from server
-        await loadGameState();
-
-        // Auto-refresh every 30 seconds
-        setInterval(loadGameState, 30000);
-      };
-    </script>
-  </body>
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>HackOulu 1.5 - ADMIN CONTROL PANEL</title>
+        <style>
+            @import url("https://fonts.googleapis.com/css2?family=VT323&family=Orbitron:wght@400;700;900&display=swap");
+
+            * {
+                margin: 0;
+                padding: 0;
+                box-sizing: border-box;
+            }
+
+            body {
+                font-family: "Orbitron", monospace;
+                background: #0a0a0a;
+                color: #00ff41;
+                min-height: 100vh;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                position: relative;
+                overflow: hidden;
+            }
+
+            body::before {
+                content: "";
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: repeating-linear-gradient(
+                    0deg,
+                    rgba(0, 255, 65, 0.03) 0px,
+                    rgba(0, 255, 65, 0.03) 1px,
+                    transparent 1px,
+                    transparent 2px
+                );
+                pointer-events: none;
+                z-index: 1;
+            }
+
+            .grid-bg {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background-image:
+                    linear-gradient(rgba(0, 255, 65, 0.1) 1px, transparent 1px),
+                    linear-gradient(
+                        90deg,
+                        rgba(0, 255, 65, 0.1) 1px,
+                        transparent 1px
+                    );
+                background-size: 50px 50px;
+                transform: perspective(500px) rotateX(60deg) scale(2);
+                transform-origin: center center;
+                opacity: 0.3;
+            }
+
+            .container {
+                position: relative;
+                z-index: 2;
+                max-width: 800px;
+                width: 90%;
+                background: rgba(10, 10, 10, 0.9);
+                border: 3px solid #00ff41;
+                box-shadow:
+                    0 0 20px rgba(0, 255, 65, 0.5),
+                    inset 0 0 20px rgba(0, 255, 65, 0.1);
+                padding: 2rem;
+                animation: borderPulse 2s infinite alternate;
+            }
+
+            @keyframes borderPulse {
+                0% {
+                    box-shadow:
+                        0 0 20px rgba(0, 255, 65, 0.5),
+                        inset 0 0 20px rgba(0, 255, 65, 0.1);
+                }
+                100% {
+                    box-shadow:
+                        0 0 30px rgba(0, 255, 65, 0.8),
+                        inset 0 0 30px rgba(0, 255, 65, 0.2);
+                }
+            }
+
+            .header {
+                text-align: center;
+                margin-bottom: 2rem;
+                border-bottom: 2px solid #00ff41;
+                padding-bottom: 1rem;
+            }
+
+            .header h1 {
+                font-size: 2.5rem;
+                font-weight: 900;
+                text-shadow:
+                    0 0 10px #00ff41,
+                    0 0 20px #00ff41;
+                letter-spacing: 3px;
+                margin-bottom: 0.5rem;
+            }
+
+            .header .subtitle {
+                font-size: 0.9rem;
+                color: #ff00ff;
+                text-shadow: 0 0 5px #ff00ff;
+                letter-spacing: 2px;
+            }
+
+            .status-bar {
+                background: rgba(0, 255, 65, 0.1);
+                border: 1px solid #00ff41;
+                padding: 1rem;
+                margin-bottom: 2rem;
+                font-family: "VT323", monospace;
+                font-size: 1.2rem;
+            }
+
+            .status-bar span {
+                color: #00ffff;
+            }
+
+            .control-group {
+                margin-bottom: 2rem;
+                background: rgba(0, 0, 0, 0.5);
+                border: 1px solid #00ff41;
+                padding: 1.5rem;
+            }
+
+            .control-group label {
+                display: block;
+                font-size: 1.2rem;
+                margin-bottom: 0.8rem;
+                color: #00ffff;
+                text-shadow: 0 0 5px #00ffff;
+                letter-spacing: 1px;
+            }
+
+            select,
+            input {
+                width: 100%;
+                padding: 1rem;
+                font-family: "Orbitron", monospace;
+                font-size: 1rem;
+                background: #000;
+                color: #00ff41;
+                border: 2px solid #00ff41;
+                outline: none;
+                cursor: pointer;
+                transition: all 0.3s;
+            }
+
+            select:hover,
+            input:hover {
+                box-shadow: 0 0 15px rgba(0, 255, 65, 0.5);
+                border-color: #00ffff;
+            }
+
+            select:focus,
+            input:focus {
+                box-shadow: 0 0 20px rgba(0, 255, 65, 0.8);
+                border-color: #00ffff;
+            }
+
+            option {
+                background: #000;
+                padding: 1rem;
+            }
+
+            .button-group {
+                display: flex;
+                gap: 1rem;
+                margin-top: 2rem;
+            }
+
+            button {
+                flex: 1;
+                padding: 1rem;
+                font-family: "Orbitron", monospace;
+                font-size: 1.1rem;
+                font-weight: 700;
+                background: #000;
+                color: #00ff41;
+                border: 2px solid #00ff41;
+                cursor: pointer;
+                transition: all 0.3s;
+                text-transform: uppercase;
+                letter-spacing: 2px;
+                position: relative;
+                overflow: hidden;
+            }
+
+            button::before {
+                content: "";
+                position: absolute;
+                top: 50%;
+                left: 50%;
+                width: 0;
+                height: 0;
+                background: rgba(0, 255, 65, 0.3);
+                transform: translate(-50%, -50%);
+                transition:
+                    width 0.3s,
+                    height 0.3s;
+                border-radius: 50%;
+            }
+
+            button:hover {
+                background: rgba(0, 255, 65, 0.2);
+                box-shadow: 0 0 20px rgba(0, 255, 65, 0.8);
+                transform: translateY(-2px);
+            }
+
+            button:hover::before {
+                width: 300px;
+                height: 300px;
+            }
+
+            button:active {
+                transform: translateY(0);
+            }
+
+            button:disabled {
+                opacity: 0.5;
+                cursor: not-allowed;
+                transform: none;
+            }
+
+            button:disabled:hover {
+                background: #000;
+                box-shadow: none;
+            }
+
+            button.danger {
+                border-color: #ff0055;
+                color: #ff0055;
+            }
+
+            button.danger:hover {
+                background: rgba(255, 0, 85, 0.2);
+                box-shadow: 0 0 20px rgba(255, 0, 85, 0.8);
+            }
+
+            button.danger::before {
+                background: rgba(255, 0, 85, 0.3);
+            }
+
+            .log {
+                background: #000;
+                border: 1px solid #00ff41;
+                padding: 1rem;
+                height: 150px;
+                overflow-y: auto;
+                font-family: "VT323", monospace;
+                font-size: 1.1rem;
+                margin-top: 2rem;
+            }
+
+            .log-entry {
+                margin-bottom: 0.5rem;
+                opacity: 0;
+                animation: fadeIn 0.5s forwards;
+            }
+
+            @keyframes fadeIn {
+                to {
+                    opacity: 1;
+                }
+            }
+
+            .log-entry.success {
+                color: #00ff41;
+            }
+            .log-entry.error {
+                color: #ff0055;
+            }
+            .log-entry.info {
+                color: #00ffff;
+            }
+
+            ::-webkit-scrollbar {
+                width: 10px;
+            }
+
+            ::-webkit-scrollbar-track {
+                background: #000;
+            }
+
+            ::-webkit-scrollbar-thumb {
+                background: #00ff41;
+                border: 1px solid #000;
+            }
+
+            ::-webkit-scrollbar-thumb:hover {
+                background: #00ffff;
+            }
+
+            .current-state {
+                display: inline-block;
+                padding: 0.5rem 1rem;
+                background: rgba(0, 255, 65, 0.2);
+                border: 1px solid #00ff41;
+                color: #00ff41;
+                font-weight: 700;
+                text-shadow: 0 0 5px #00ff41;
+            }
+
+            /* Custom Toggle Switch Styling */
+            .toggle-wrapper {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                margin-bottom: 1rem;
+                padding: 0.5rem 0;
+            }
+
+            .switch {
+                position: relative;
+                display: inline-block;
+                width: 60px;
+                height: 30px;
+            }
+
+            .switch input {
+                opacity: 0;
+                width: 0;
+                height: 0;
+            }
+
+            .slider {
+                position: absolute;
+                cursor: pointer;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background-color: #000;
+                border: 2px solid #00ff41;
+                transition: 0.4s;
+            }
+
+            .slider:before {
+                position: absolute;
+                content: "";
+                height: 18px;
+                width: 18px;
+                left: 4px;
+                bottom: 4px;
+                background-color: #00ff41;
+                transition: 0.4s;
+                box-shadow: 0 0 10px #00ff41;
+            }
+
+            input:checked + .slider {
+                border-color: #00ffff;
+            }
+
+            input:checked + .slider:before {
+                transform: translateX(30px);
+                background-color: #00ffff;
+                box-shadow: 0 0 10px #00ffff;
+            }
+
+            .toggle-label {
+                font-family: "VT323", monospace;
+                font-size: 1.2rem;
+                color: #00ff41;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="grid-bg"></div>
+
+        <div class="container">
+            <div class="header">
+                <h1>◢ 2050 PRY ON ◣</h1>
+                <div class="subtitle">⟨ ADMIN CONTROL PANEL ⟩</div>
+            </div>
+
+            <div class="status-bar">
+                > SYSTEM STATUS: <span id="systemStatus">CONNECTING...</span
+                ><br />
+                > CURRENT STATE:
+                <span class="current-state" id="currentStateDisplay"
+                    >LOADING...</span
+                >
+            </div>
+
+            <div class="control-group">
+                <label>⟨ GAME STATE CONTROL ⟩</label>
+                <select id="gameState">
+                    <option value="NOTSTARTED">NOT_STARTED</option>
+                    <option value="RECEPTIONIST">RECEPTIONIST</option>
+                    <option value="ARCHIVER">ARCHIVER</option>
+                    <option value="DIAGNOSIS">DIAGNOSIS</option>
+                    <option value="LICENSE_TEST">LICENSE_TEST</option>
+                    <option value="ENDING">ENDING</option>
+                </select>
+            </div>
+
+            <div class="control-group">
+                <label>⟨ END TIME CONFIGURATION ⟩</label>
+                <input type="datetime-local" id="endTime" />
+            </div>
+
+            <div class="control-group">
+                <label>⟨ ACCESS PERMISSIONS ⟩</label>
+
+                <div class="toggle-wrapper">
+                    <span class="toggle-label">> ALLOW USER LOGIN</span>
+                    <label class="switch">
+                        <input type="checkbox" id="isLoginAllowed" />
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <div class="toggle-wrapper">
+                    <span class="toggle-label">> ALLOW NEW REGISTRATIONS</span>
+                    <label class="switch">
+                        <input type="checkbox" id="isRegistrationAllowed" />
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="button-group">
+                <button id="applyBtn" onclick="applySettings()">
+                    ⟩ APPLY CHANGES
+                </button>
+                <button class="danger" id="resetBtn" onclick="resetGame()">
+                    ⟩ RESET GAME
+                </button>
+            </div>
+
+            <div class="log" id="log">
+                <div class="log-entry info">> System initialized...</div>
+                <div class="log-entry info">> Connecting to server...</div>
+            </div>
+        </div>
+
+        <script>
+            const API_BASE = "";
+
+            let authToken = null; // Store your JWT token here or retrieve from localStorage/cookies
+
+            /**
+             * Get headers for API requests with authentication
+             */
+            function getAuthHeaders() {
+                const headers = {
+                    "Content-Type": "application/json",
+                };
+
+                // Add authorization header if token exists
+                if (authToken) {
+                    headers["Authorization"] = `Bearer ${authToken}`;
+                }
+
+                // Alternative: Read from localStorage
+                // const token = localStorage.getItem('authToken');
+                // if (token) {
+                //     headers['Authorization'] = `Bearer ${token}`;
+                // }
+
+                return headers;
+            }
+
+            /**
+             * Add a log entry to the activity log
+             */
+            function addLog(message, type = "info") {
+                const log = document.getElementById("log");
+                const entry = document.createElement("div");
+                entry.className = `log-entry ${type}`;
+                entry.textContent = `> ${new Date().toLocaleTimeString()} - ${message}`;
+                log.appendChild(entry);
+                log.scrollTop = log.scrollHeight;
+            }
+
+            /**
+             * Enable or disable action buttons
+             */
+            function setButtonsEnabled(enabled) {
+                document.getElementById("applyBtn").disabled = !enabled;
+                document.getElementById("resetBtn").disabled = !enabled;
+            }
+
+            /**
+             * Load current game state from the server
+             */
+            async function loadGameState() {
+                try {
+                    addLog("Fetching current game state...", "info");
+
+                    const response = await fetch(`${API_BASE}/game-state`, {
+                        method: "GET",
+                        headers: getAuthHeaders(),
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(
+                            `HTTP ${response.status}: ${response.statusText}`,
+                        );
+                    }
+
+                    const data = await response.json();
+
+                    // Update UI with current state
+                    document.getElementById("gameState").value =
+                        data.current_phase.toUpperCase();
+                    document.getElementById("currentStateDisplay").textContent =
+                        data.current_phase.toUpperCase();
+                    // Update Checkboxes
+                    document.getElementById("isLoginAllowed").checked =
+                        data.is_login_allowed;
+                    document.getElementById("isRegistrationAllowed").checked =
+                        data.is_registration_allowed;
+
+                    addLog(
+                        `Access: Login(${data.is_login_allowed}) Reg(${data.is_registration_allowed})`,
+                        "info",
+                    );
+
+                    // Update end time if set
+                    if (data.end_at) {
+                        const endDate = new Date(data.end_at);
+                        document.getElementById("endTime").value = endDate
+                            .toISOString()
+                            .slice(0, 16);
+                    }
+
+                    document.getElementById("systemStatus").textContent =
+                        "ONLINE";
+                    addLog("Game state loaded successfully", "success");
+                    addLog(
+                        `Current phase: ${data.current_phase.toUpperCase()}`,
+                        "info",
+                    );
+                } catch (error) {
+                    addLog(
+                        `Error loading game state: ${error.message}`,
+                        "error",
+                    );
+                    document.getElementById("systemStatus").textContent =
+                        "ERROR";
+                    console.error("Load error:", error);
+                }
+            }
+
+            /**
+             * Apply settings - update game state and end time
+             */
+            async function applySettings() {
+                try {
+                    setButtonsEnabled(false);
+                    addLog("Applying changes...", "info");
+
+                    const state = document.getElementById("gameState").value;
+                    const endTime = document.getElementById("endTime").value;
+                    const isLoginAllowed =
+                        document.getElementById("isLoginAllowed").checked;
+                    const isRegistrationAllowed = document.getElementById(
+                        "isRegistrationAllowed",
+                    ).checked;
+
+                    const payload = {
+                        current_phase: state,
+                        end_at: endTime
+                            ? new Date(endTime).toISOString()
+                            : null,
+                        is_login_allowed: isLoginAllowed,
+                        is_registration_allowed: isRegistrationAllowed,
+                    };
+
+                    const response = await fetch(`${API_BASE}/game-state`, {
+                        method: "PUT",
+                        headers: getAuthHeaders(),
+                        body: JSON.stringify(payload),
+                    });
+
+                    if (!response.ok) {
+                        const errorData = await response.json();
+                        throw new Error(
+                            errorData.detail || `HTTP ${response.status}`,
+                        );
+                    }
+
+                    const data = await response.json();
+
+                    // Update display with confirmed state
+                    document.getElementById("currentStateDisplay").textContent =
+                        data.current_phase.toUpperCase();
+
+                    addLog(
+                        `Game state updated to: ${data.current_phase.toUpperCase()}`,
+                        "success",
+                    );
+                    if (data.end_at) {
+                        addLog(
+                            `End time set to: ${new Date(data.end_at).toLocaleString()}`,
+                            "success",
+                        );
+                    } else {
+                        addLog(`End time cleared`, "info");
+                    }
+
+                    addLog("Configuration applied successfully!", "success");
+                } catch (error) {
+                    addLog(
+                        `Error applying settings: ${error.message}`,
+                        "error",
+                    );
+                    console.error("Apply error:", error);
+                } finally {
+                    setButtonsEnabled(true);
+                }
+            }
+
+            /**
+             * Reset game to initial state
+             */
+            async function resetGame() {
+                if (
+                    !confirm(
+                        "⚠ WARNING: This will reset the entire game state. Continue?",
+                    )
+                ) {
+                    return;
+                }
+
+                try {
+                    setButtonsEnabled(false);
+                    addLog("INITIATING GAME RESET...", "error");
+
+                    const response = await fetch(
+                        `${API_BASE}/game-state/reset`,
+                        {
+                            method: "POST",
+                            headers: getAuthHeaders(),
+                        },
+                    );
+
+                    if (!response.ok) {
+                        const errorData = await response.json();
+                        throw new Error(
+                            errorData.detail || `HTTP ${response.status}`,
+                        );
+                    }
+
+                    const data = await response.json();
+
+                    // Reset UI to default state
+                    document.getElementById("gameState").value = "NOTSTARTED";
+                    document.getElementById("endTime").value = "";
+                    document.getElementById("currentStateDisplay").textContent =
+                        "NOT_STARTED";
+                    document.getElementById("isLoginAllowed").checked = false;
+                    document.getElementById("isRegistrationAllowed").checked =
+                        false;
+
+                    addLog("GAME RESET COMPLETED", "error");
+                    addLog(data.message, "success");
+                    addLog("System returned to initial state", "info");
+                } catch (error) {
+                    addLog(`Error resetting game: ${error.message}`, "error");
+                    console.error("Reset error:", error);
+                } finally {
+                    setButtonsEnabled(true);
+                }
+            }
+
+            /**
+             * Initialize the admin panel on page load
+             */
+            window.onload = async function () {
+                // Set default end time to 24 hours from now
+                const now = new Date();
+                now.setHours(now.getHours() + 24);
+                const formatted = now.toISOString().slice(0, 16);
+                document.getElementById("endTime").value = formatted;
+
+                addLog("Admin panel initialized", "success");
+
+                // Load current state from server
+                await loadGameState();
+
+                // Auto-refresh every 30 seconds
+                setInterval(loadGameState, 30000);
+            };
+        </script>
+    </body>
 </html>
